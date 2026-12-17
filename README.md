@@ -60,8 +60,12 @@ VITE_NIUMA_WORKER_URL=http://localhost:8787/api/niuma/run npm run dev
 ```ts
 interface WorkerAdapter {
   run(input: {
+    pageType: string
+    layout: string
+    style: PresetId
     config: StudioConfig
     presetId: PresetId
+    promptBlocks: PromptBlock[]
     prompt: string // UI 展示的精确组装提示词
   }): Promise<WorkerRun>
 }

@@ -31,6 +31,7 @@ const demoFixture: WorkerRun = {
 }
 
 const adapter = createWorkerAdapter()
+const isLiveAdapter = Boolean(import.meta.env.VITE_NIUMA_WORKER_URL)
 
 const elementLabels: Record<PreviewElementId, string> = {
   hero: '主视觉版式',
@@ -98,6 +99,9 @@ function App() {
       })
       setRuns((current) => [run, ...current])
       setActiveRunId(run.id)
+      if (run.status === 'failed') {
+        setRunError(run.error ?? 'niuma-1 返回了失败状态。')
+      }
     } catch (error) {
       setRunError(error instanceof Error ? error.message : '运行失败，请稍后重试。')
     } finally {
@@ -116,7 +120,7 @@ function App() {
         </div>
         <div className="topbar-status">
           <span className="local-status-dot" />
-          <span>本地演示模式</span>
+          <span>{isLiveAdapter ? 'niuma-1 连接模式' : '本地演示模式'}</span>
           <span className="topbar-version">v0.1</span>
         </div>
       </header>
@@ -230,7 +234,7 @@ function App() {
                     role="listitem"
                     aria-label={`查看运行记录 ${run.id}`}
                   >
-                    <span className="run-entry-status"><i /></span>
+                    <span className={`run-entry-status ${run.status === 'failed' ? 'is-failed' : ''}`}><i /></span>
                     <span className="run-entry-main"><strong>{run.model}</strong><small>{run.id === 'fixture-001' ? '固定演示记录' : `本次演示 · #${runs.length - index}`}</small></span>
                     <span className="run-entry-time">{run.id === 'fixture-001' ? '样例' : new Intl.DateTimeFormat('zh-CN', { hour: '2-digit', minute: '2-digit' }).format(new Date(run.createdAt))}</span>
                   </button>
@@ -239,7 +243,7 @@ function App() {
               <div className="run-detail" aria-live="polite">
                 <div className="run-detail-heading">
                   <span className="run-model-tag">{activeRun.model}</span>
-                  <span className="run-detail-result">{activeRun.resultLabel}</span>
+                  <span className={`run-detail-result ${activeRun.status === 'failed' ? 'is-failed' : ''}`}>{activeRun.status === 'failed' ? '运行失败' : activeRun.resultLabel}</span>
                   <span className="prompt-exact-label">精确组装提示词</span>
                 </div>
                 <pre className="run-prompt" data-testid="prompt-transcript">{activeRun.prompt}</pre>
@@ -259,7 +263,7 @@ function App() {
       </main>
       <footer className="app-footer">
         <span>LAYOUT × STYLE <b>—</b> 两条独立轴线</span>
-        <span><i /> 指令自动拆分 · 所有内容仅保存在本地</span>
+        <span><i /> 指令自动拆分 · {isLiveAdapter ? '运行结果来自 niuma-1 worker' : '所有内容仅保存在本地'}</span>
       </footer>
     </div>
   )

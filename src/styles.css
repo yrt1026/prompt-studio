@@ -258,6 +258,8 @@ button:disabled { cursor: wait; opacity: .7; }
 .run-entry.is-selected { border-color: #e5e6de; background: #f3f4ef; }
 .run-entry-status { width: 15px; height: 15px; display: grid; flex: 0 0 auto; place-items: center; border: 1px solid #dbe3d9; border-radius: 50%; background: #edf2ec; }
 .run-entry-status i { width: 4px; height: 4px; border-radius: 50%; background: #708b73; }
+.run-entry-status.is-failed { border-color: #ead4cc; background: #fbefeb; }
+.run-entry-status.is-failed i { background: #b95339; }
 .run-entry-main { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }
 .run-entry-main strong { color: #4c524a; font: 8px 'SFMono-Regular', Consolas, monospace; }
 .run-entry-main small { overflow: hidden; color: #8b8d85; font-size: 7px; white-space: nowrap; text-overflow: ellipsis; }
@@ -266,6 +268,7 @@ button:disabled { cursor: wait; opacity: .7; }
 .run-detail-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; padding-bottom: 6px; }
 .run-model-tag { padding: 3px 5px; border: 1px solid #e7e7df; border-radius: 3px; color: #59665d; background: #f7f8f4; font: 7px 'SFMono-Regular', Consolas, monospace; }
 .run-detail-result { color: #878980; font-size: 7px; }
+.run-detail-result.is-failed { color: #a04e38; }
 .prompt-exact-label { margin-left: auto; color: #96978f; font-size: 7px; }
 .run-prompt { min-height: 0; overflow: auto; margin: 0; padding: 6px 7px; border: 1px solid #efeee9; border-radius: 4px; color: #696d65; background: #fafaf7; white-space: pre-wrap; overflow-wrap: anywhere; font: 7px/1.55 'SFMono-Regular', Consolas, 'Liberation Mono', monospace; scrollbar-color: #d6d6cf transparent; scrollbar-width: thin; }
 

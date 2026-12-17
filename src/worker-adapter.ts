@@ -88,6 +88,10 @@ export class WorkerAdapterError extends Error {
 
 type WorkerResponse = Partial<WorkerRun> & { runId?: string; assets?: PageAsset[] }
 
+function isValidDateString(value: unknown): value is string {
+  return typeof value === 'string' && Number.isFinite(Date.parse(value))
+}
+
 /**
  * HTTP bridge for the niuma-1 worker. The endpoint should be a same-origin
  * server route/proxy so browser code never contains a model secret.
@@ -118,19 +122,24 @@ export class NiumaWorkerAdapter implements WorkerAdapter {
     } catch (error) {
       throw new WorkerAdapterError(`无法连接 niuma-1 worker：${error instanceof Error ? error.message : '网络错误'}`)
     }
-    const body = await response.json().catch(() => ({})) as WorkerResponse
+    const rawBody = await response.json().catch(() => ({}))
+    const body = rawBody && typeof rawBody === 'object' ? rawBody as WorkerResponse : {}
     if (!response.ok) {
       throw new WorkerAdapterError(typeof body.error === 'string' ? body.error : `worker 请求失败（${response.status}）`, response.status)
     }
-    if (!body.runId && !body.id) throw new WorkerAdapterError('worker 响应缺少运行 ID')
+    const runId = typeof body.runId === 'string' ? body.runId : typeof body.id === 'string' ? body.id : undefined
+    if (!runId) throw new WorkerAdapterError('worker 响应缺少运行 ID')
+    if (body.status !== undefined && body.status !== 'completed' && body.status !== 'failed') {
+      throw new WorkerAdapterError('worker 响应包含无效运行状态')
+    }
     return {
-      id: body.runId ?? body.id!,
+      id: runId,
       model: 'niuma-1',
       status: body.status ?? 'completed',
       mode: 'niuma-1',
-      createdAt: body.createdAt ?? new Date().toISOString(),
-      prompt: body.prompt ?? input.prompt,
-      resultLabel: body.resultLabel ?? 'niuma-1 真实运行',
+      createdAt: isValidDateString(body.createdAt) ? body.createdAt : new Date().toISOString(),
+      prompt: typeof body.prompt === 'string' ? body.prompt : input.prompt,
+      resultLabel: typeof body.resultLabel === 'string' ? body.resultLabel : 'niuma-1 真实运行',
       assets: body.assets ?? [],
       metadata: body.metadata ?? {},
       elements: body.elements ?? [],

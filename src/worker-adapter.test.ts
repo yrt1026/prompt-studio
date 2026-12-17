@@ -40,4 +40,36 @@ describe('worker adapters', () => {
     expect(fetch).toHaveBeenCalledWith('https://worker.test/run', expect.objectContaining({ method: 'POST' }))
     vi.unstubAllGlobals()
   })
+
+  it('preserves failed worker runs without treating them as successful', async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      runId: 'run-failed',
+      status: 'failed',
+      error: '生成超时',
+    }), { status: 200, headers: { 'Content-Type': 'application/json' } }))
+
+    const run = await new NiumaWorkerAdapter('https://worker.test/run', fetchImpl).run(input)
+
+    expect(run.status).toBe('failed')
+    expect(run.error).toBe('生成超时')
+  })
+
+  it('falls back safely when the worker sends malformed JSON data', async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      runId: 'run-malformed',
+      createdAt: 'not-a-date',
+    }), { status: 200, headers: { 'Content-Type': 'application/json' } }))
+
+    const run = await new NiumaWorkerAdapter('https://worker.test/run', fetchImpl).run(input)
+
+    expect(run.id).toBe('run-malformed')
+    expect(Number.isNaN(Date.parse(run.createdAt))).toBe(false)
+  })
+
+  it('rejects a worker response without an ID', async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(new Response('null', { status: 200 }))
+
+    await expect(new NiumaWorkerAdapter('https://worker.test/run', fetchImpl).run(input))
+      .rejects.toThrow('worker 响应缺少运行 ID')
+  })
 })
