@@ -1,0 +1,43 @@
+import { describe, expect, it, vi } from 'vitest'
+import { DEFAULT_CONFIG, generatePromptBlocks } from './prompt-engine'
+import { LocalDemoAdapter, NiumaWorkerAdapter, type WorkerRunInput } from './worker-adapter'
+
+const input: WorkerRunInput = {
+  pageType: 'product-showcase',
+  layout: 'shared-product-showcase',
+  style: 'neutral',
+  config: DEFAULT_CONFIG,
+  presetId: 'neutral',
+  promptBlocks: generatePromptBlocks(DEFAULT_CONFIG, 'neutral'),
+  prompt: 'assembled prompt',
+}
+
+describe('worker adapters', () => {
+  it('keeps the deterministic demo output while preserving structured input', async () => {
+    const run = await new LocalDemoAdapter().run(input)
+    expect(run.mode).toBe('local-demo')
+    expect(run.prompt).toBe(input.prompt)
+    expect(run.elements.length).toBeGreaterThan(0)
+    expect(run.promptBlockMapping.layout).toContain('hero')
+  })
+
+  it('normalizes a niuma worker response into a Studio run', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      runId: 'run-123',
+      status: 'completed',
+      assets: [{ id: 'asset-1', type: 'html', url: 'https://example.test/page.html' }],
+      prompt: 'actual prompt',
+      metadata: { provider: 'niuma-1' },
+      elements: [{ id: 'hero', type: 'section', label: 'Hero' }],
+      promptBlockMapping: { layout: ['hero'] },
+    }), { status: 200, headers: { 'Content-Type': 'application/json' } })))
+
+    const run = await new NiumaWorkerAdapter('https://worker.test/run').run(input)
+    expect(run.id).toBe('run-123')
+    expect(run.mode).toBe('niuma-1')
+    expect(run.assets[0].url).toContain('page.html')
+    expect(run.promptBlockMapping.layout).toEqual(['hero'])
+    expect(fetch).toHaveBeenCalledWith('https://worker.test/run', expect.objectContaining({ method: 'POST' }))
+    vi.unstubAllGlobals()
+  })
+})
