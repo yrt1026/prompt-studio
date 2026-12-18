@@ -60,6 +60,33 @@
   min-height: 60cqw;
   background: linear-gradient(118deg, #4b645d, #223e37 56%, #36554d);
 }
+.ps-entry[data-vela='true'] { grid-column: 1 / -1; }
+.ps-entry[data-vela='true'] .ps-cover {
+  /* Size from the plate, never let a minimum height widen the grid track. */
+  min-height: 48cqw;
+  background: #402d27;
+}
+.ps-vela-cover { position: absolute; inset: 0; overflow: hidden; color: #fff7ed; }
+.ps-vela-cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #241d1bd9 0%, #241d1b93 34%, #241d1b08 69%),
+    linear-gradient(0deg, #18131161, transparent 40%);
+}
+.ps-vela-cover img { width: 100%; height: 100%; object-fit: cover; object-position: center 60%; }
+.ps-vela-cover-copy {
+  position: absolute;
+  z-index: 1;
+  inset: 10% auto auto clamp(22px, 6cqw, 88px);
+  display: grid;
+  gap: clamp(8px, 1.2cqw, 17px);
+  text-shadow: 0 2px 20px #1d1512a6;
+}
+.ps-vela-cover-copy > span { font: 600 clamp(10px, .85cqw, 13px)/1.4 var(--ps-mono); letter-spacing: .17em; }
+.ps-vela-cover-copy strong { font: 520 clamp(44px, 8.5cqw, 126px)/.95 'Newsreader Variable', serif; letter-spacing: -.015em; }
+.ps-vela-cover-copy strong i { font-style: italic; }
+.ps-vela-cover-copy small { font-size: clamp(13px, 1.25cqw, 18px); letter-spacing: .12em; }
 .ps-contours {
   position: absolute;
   inset: 0;
@@ -139,7 +166,21 @@
 }
 @media (max-width: 900px) {
   .ps-shelf { grid-template-columns: minmax(0, 1fr); gap: 40px; }
-  .ps-entry[data-featured='false'] .ps-cover { min-height: min(82cqw, 420px); }
+  .ps-entry[data-featured='false']:not([data-vela]) .ps-cover { min-height: min(82cqw, 420px); }
+  .ps-entry[data-vela='true'] .ps-cover { min-height: calc(50cqw + 110px); }
+  /* Extend the sky above the 2:1 image instead of cropping the car at the sides. */
+  .ps-vela-cover img {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(126%, 840px);
+    height: auto;
+    mask-image: linear-gradient(transparent, black 30%);
+  }
+  .ps-vela-cover::after { background: linear-gradient(#21171488, transparent 62%); }
+  .ps-vela-cover-copy { inset: 8% 7% auto; }
+  .ps-vela-cover-copy strong { font-size: clamp(44px, 15cqw, 82px); }
 }
 @media (max-width: 600px) {
   .ps-archive .ps-masthead { height: 58px; }
