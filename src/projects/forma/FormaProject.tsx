@@ -13,11 +13,12 @@ import {
   type StudioConfig,
 } from '../../prompt-engine'
 import { DEFAULT_SETTINGS, loadSettings, saveSettings } from '../../studio-settings'
+import { formaRef } from '../../references/catalog'
 import { forma, type View } from '../routes'
 
-function Masthead({ view }: { view: 'map' | 'studio' }) {
+function Masthead({ view, reference }: { view: 'map' | 'studio'; reference: string }) {
   return (
-    <header className="ps-masthead">
+    <header className="ps-masthead ps-forma-header">
       <a className="ps-back" href="#projects" aria-label="返回项目档案">
         <StudioBrand />
         <span>项目档案</span>
@@ -25,6 +26,7 @@ function Masthead({ view }: { view: 'map' | 'studio' }) {
       <nav className="ps-views" aria-label="切换视图">
         <a href={forma.links.map} aria-current={view === 'map' ? 'page' : undefined}>爆炸图</a>
         {view === 'studio' && <a href={forma.links.studio} aria-current="page">工作台</a>}
+        <a href={reference} title="提取当前所选元素的样式与交互">提取参考</a>
         <a href={forma.links.preview}>完整预览 <span aria-hidden="true">↗</span></a>
       </nav>
     </header>
@@ -86,10 +88,11 @@ export default function FormaProject({ view, draft }: FormaProjectProps) {
     )
   }
 
+  const header = <Masthead view={view} reference={formaRef(selectedElement, presetId, config)} />
   if (view === 'map') {
     return (
       <div className="ps-map">
-        <Masthead view={view} />
+        {header}
         <main>
           <div className="ps-title">
             <h1>提示词爆炸图</h1>
@@ -106,7 +109,7 @@ export default function FormaProject({ view, draft }: FormaProjectProps) {
 
   return (
     <div className="ps-studio">
-      <Masthead view={view} />
+      {header}
       <main className="ps-workspace" aria-label="工作台">
         <section className="ps-stage" aria-label="实时预览">
           <div className="ps-stage-bar">

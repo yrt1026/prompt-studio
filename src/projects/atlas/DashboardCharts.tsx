@@ -92,14 +92,16 @@ function axisStep(high: number) {
 interface TrendProps extends ChartProps {
   day: string | null
   onDay: (day: string | null) => void
-  showOrders: () => void
+  onCompareChange?: (compare: boolean) => void
+  showOrders?: () => void
 }
 
-export function Trend({ config, report, interactive, metric, mark, day, onDay, showOrders }: TrendProps) {
+export function Trend({ config, report, interactive, metric, mark, day, onDay, onCompareChange, showOrders }: TrendProps) {
   const id = useId()
   const [probe, setProbe] = useState<number | null>(null)
-  const [compareOverride, setCompare] = useState<boolean>()
-  const compare = (interactive ? compareOverride : undefined) ?? config.compare
+  const [compareOverride, setCompareOverride] = useState<boolean>()
+  const compare = (interactive && !onCompareChange ? compareOverride : undefined) ?? config.compare
+  const setCompare = onCompareChange ?? setCompareOverride
   const { current, previous } = report
   const last = current.length - 1
   const step = axisStep(Math.max(...(compare ? current.concat(previous) : current).map(p => p[metric])))
@@ -146,7 +148,7 @@ export function Trend({ config, report, interactive, metric, mark, day, onDay, s
         {[4, 3, 2, 1, 0].map(n => <span key={n}>{n * step >= 10000 ? `${n * step / 10000}万` : number.format(n * step)}</span>)}
       </div>
       <div className="at-plot" {...(mark('curve', '趋势曲线'))} {...(interactive && { role: 'slider', tabIndex: 0,
-        'aria-label': `${names[metric]}逐日数据，方向键切换日期，回车筛选订单`,
+        'aria-label': `${names[metric]}逐日数据，方向键切换日期，回车${showOrders ? '筛选订单' : '定位日期'}`,
         'aria-valuemin': 1, 'aria-valuemax': current.length, 'aria-valuenow': index + 1,
         'aria-valuetext': summary(now) + (compare ? `，上期 ${summary(before)}` : ''),
         onFocus: () => setProbe(index), onBlur: () => setProbe(null), onKeyDown: move,
@@ -171,7 +173,7 @@ export function Trend({ config, report, interactive, metric, mark, day, onDay, s
           {showProbe && compare && <i className="at-dot-previous" style={{ top: `${y(before) / 2.5}%` }} />}
           <i className="at-dot-now" style={{ top: `${y(now) / 2.5}%` }} />
         </div>
-        {showProbe && <div className="at-tip" role="tooltip" style={{ left: `${100 * index / last}%` }}
+        {showProbe && <div className="at-tip" role={interactive ? 'tooltip' : undefined} style={{ left: `${100 * index / last}%` }}
           data-side={index > last / 2 ? 'left' : 'right'} data-low={y(now) < 115}>
           <span><i />本期 {shortDate(now.date)}<strong>{valueOf(metric, now[metric])}</strong></span>
           {compare && <span><i />上期 {shortDate(before.date)}<strong>{valueOf(metric, before[metric])}</strong></span>}
@@ -182,10 +184,10 @@ export function Trend({ config, report, interactive, metric, mark, day, onDay, s
       {!interactive ? <span>期末 {shortDate(current[last].date)} <strong>{valueOf(metric, current[last][metric])}</strong></span>
         : day ? <span className="at-day">
         <button aria-label="前一天" disabled={selected <= 0} onClick={() => choose(selected - 1)}><ChevronLeft size={16} /></button>
-        <button onClick={showOrders}>查看当天订单 · {shortDate(day)}</button>
+        {showOrders ? <button onClick={showOrders}>查看当天订单 · {shortDate(day)}</button> : <time dateTime={day}>{day}</time>}
         <button aria-label="后一天" disabled={selected >= last} onClick={() => choose(selected + 1)}><ChevronRight size={16} /></button>
-        <button aria-label="取消按日筛选" onClick={() => onDay(null)}><X size={15} /></button>
-      </span> : <span><MousePointerClick size={15} />点击图表按日筛选订单</span>}
+        <button aria-label={showOrders ? '取消按日筛选' : '取消日期定位'} onClick={() => onDay(null)}><X size={15} /></button>
+      </span> : <span><MousePointerClick size={15} />{showOrders ? '点击图表按日筛选订单' : '点击图表固定日期'}</span>}
       <span className="at-peak">峰值 {shortDate(peak.date)} <strong>{valueOf(metric, peak[metric])}</strong></span>
     </div>
   </div>

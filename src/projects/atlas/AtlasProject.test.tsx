@@ -2,12 +2,156 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { beforeEach, afterEach, it, expect, vi } from 'vitest'
 import AtlasProject from './AtlasProject'
 import { load } from './history'
+import { parts, targets } from './prompts'
+import { parseRef } from '../../references/catalog'
 
 beforeEach(() => {
   window.sessionStorage.clear()
   vi.stubGlobal('localStorage', window.sessionStorage)
 })
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals() })
+
+it('makes room for the artboard without losing the active layer when the rail is folded', () => {
+  render(<AtlasProject view="studio" />)
+  fireEvent.click(screen.getByLabelText('图层：销售曲线'))
+  fireEvent.click(screen.getByLabelText('收起图层'))
+  expect(screen.queryByRole('navigation', { name: '看板图层' })).toBeNull()
+  fireEvent.click(screen.getByLabelText('展开图层'))
+  expect(screen.getByLabelText('图层：销售曲线')).toHaveAttribute('aria-pressed', 'true')
+  expect(screen.getByLabelText('当前元素')).toHaveValue('curve')
+})
+
+it('starts with a readable phone canvas on narrow screens without locking the device choice', () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: true }))
+  render(<AtlasProject view="studio" />)
+  expect(screen.getByLabelText('手机画布')).toHaveAttribute('aria-pressed', 'true')
+  fireEvent.click(screen.getByLabelText('桌面画布'))
+  fireEvent.click(screen.getByLabelText('图层：状态标识'))
+  expect(screen.getByLabelText('桌面画布')).toHaveAttribute('aria-pressed', 'true')
+})
+
+it('offers the resolved theme directly from the rail and returns to the same layer', () => {
+  render(<AtlasProject view="studio" />)
+  fireEvent.click(screen.getByLabelText('图层：刻度与参照'))
+  fireEvent.click(screen.getByRole('button', { name: '编辑当前风格：曜石黑' }))
+  fireEvent.click(screen.getByRole('button', { name: '精密白' }))
+  expect(screen.getByRole('button', { name: '编辑当前风格：精密白' })).toHaveTextContent('#096fce')
+  fireEvent.click(screen.getByText('局部参数'))
+  expect(screen.getByLabelText('当前元素')).toHaveValue('grid')
+})
+
+it('tunes a standalone trend with real SVG, data, live settings and a way back to the same artboard', () => {
+  render(<AtlasProject view="studio" />)
+  const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
+  click('手机画布')
+  click('图层：销售曲线')
+  const path = () => document.querySelector('.at-plot path[data-atlas-trace]')!
+  const original = path().getAttribute('d')
+  click('放大趋势图')
+  const chart = screen.getByRole('region', { name: '趋势图精调' })
+  expect(chart.querySelector('.at-plot')).toBeVisible()
+  expect(document.querySelector('.at-ledger-wrap')).not.toBeInTheDocument()
+  expect(screen.getByLabelText('当前元素')).toHaveValue('curve')
+  expect(path()).toHaveAttribute('d', original)
+  click('阶梯')
+  expect(path().getAttribute('d')).not.toBe(original)
+  fireEvent.change(screen.getByLabelText('曲线线宽'), { target: { value: '5' } })
+  expect(path()).toHaveAttribute('stroke-width', '5')
+  fireEvent.change(screen.getByLabelText('填充峰值'), { target: { value: '12' } })
+  expect(chart.querySelector('stop')).toHaveAttribute('stop-opacity', '0.12')
+  fireEvent.keyDown(chart.querySelector('[data-atlas-target="grid"]')!, { key: 'Enter' })
+  click('隐藏')
+  fireEvent.click(screen.getByLabelText('上期对比线'))
+  expect(chart.querySelector('.at-plot line, .at-plot path[stroke-dasharray]')).not.toBeInTheDocument()
+  click('图层：销售趋势')
+  fireEvent.click(screen.getByLabelText('单独设置趋势主色'))
+  fireEvent.change(screen.getByLabelText('趋势主色十六进制'), { target: { value: '#152c73' } })
+  expect(chart.querySelector('.atlas-dashboard')).toHaveStyle({ '--at-trend-accent': '#152c73' })
+  click('返回看板')
+  expect(screen.getByLabelText('手机画布')).toHaveAttribute('aria-pressed', 'true')
+  expect(screen.getByLabelText('当前元素')).toHaveValue('trend')
+  expect(path()).toHaveAttribute('stroke-width', '5')
+  click('放大趋势图')
+  click('图层：环形分段')
+  expect(screen.queryByLabelText('趋势图精调')).not.toBeInTheDocument()
+  expect(screen.getByLabelText('当前元素')).toHaveValue('ring')
+})
+
+it('previews the three actual trends and applies a style as one undoable global edit', () => {
+  const { container } = render(<AtlasProject view="studio" />)
+  fireEvent.click(screen.getByLabelText('单独设置趋势圆角'))
+  fireEvent.change(screen.getByLabelText('趋势圆角'), { target: { value: '21' } })
+  fireEvent.click(screen.getByLabelText('图层：销售曲线'))
+  fireEvent.change(screen.getByLabelText('曲线线宽'), { target: { value: '4' } })
+  const before = load().present
+  fireEvent.click(screen.getByRole('button', { name: '预设对比' }))
+  const dialog = screen.getByRole('dialog', { name: '预设对比' })
+  const charts = [...dialog.querySelectorAll<HTMLElement>('.atlas-dashboard')]
+  expect(charts.map(chart => chart.dataset.theme).sort()).toEqual(['editorial', 'obsidian', 'precision'])
+  for (const chart of charts) {
+    expect(chart.querySelector('.at-plot path[data-atlas-trace]')).toHaveAttribute('stroke-width', '4')
+    expect(chart.style.getPropertyValue('--at-trend-radius')).toBe('21px')
+    expect(chart.querySelector('button, [tabindex]')).toBeNull()
+  }
+  expect(load().present).toEqual(before)
+  fireEvent.click(within(dialog).getByRole('button', { name: '采用精密白' }))
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(screen.getByLabelText('当前元素')).toHaveValue('curve')
+  expect(load().present.config).toMatchObject({ theme: 'precision', accent: '#096fce', radius: 8, lineWidth: 4, trendRadius: 21 })
+  expect(container.querySelector('.atw-scene .atlas-dashboard')).toHaveAttribute('data-theme', 'precision')
+  fireEvent.click(screen.getByLabelText('撤销'))
+  expect(load().present).toEqual(before)
+})
+
+it('hands the current visual, not the prose or the baseline, to the selected reference in each view', () => {
+  const { rerender } = render(<AtlasProject view="studio" />)
+  function checkLink(key: string) {
+    const hash = screen.getByRole('link', { name: '提取参考' }).getAttribute('href')!
+    const parsed = parseRef(hash)
+    expect(parsed?.entry.key).toBe(key)
+    expect(parsed?.sample).toEqual({ project: 'atlas', config: load().present.config })
+    return hash
+  }
+  fireEvent.click(screen.getByLabelText('图层：销售曲线'))
+  fireEvent.change(screen.getByLabelText('填充峰值'), { target: { value: '40' } })
+  const hash = checkLink('trend')
+  fireEvent.click(screen.getByText('修正提示词'))
+  fireEvent.change(screen.getByLabelText('修正销售曲线提示词'), { target: { value: '自用批注' } })
+  fireEvent.click(screen.getByRole('button', { name: '对比' }))
+  fireEvent.change(screen.getByLabelText('对照版本'), { target: { value: 'initial' } })
+  expect(checkLink('trend')).toBe(hash)
+  rerender(<AtlasProject view="map" />)
+  expect(checkLink('trend')).toBe(hash)
+  fireEvent.click(screen.getByLabelText('标注：环形分段'))
+  checkLink('channels')
+  expect(screen.getByRole('link', { name: '参考库' })).toHaveAttribute('href', '#references')
+})
+
+it('navigates the full layer hierarchy and keeps canvas, controls and selection in sync', () => {
+  const { container } = render(<AtlasProject view="studio" />)
+  const layers = within(screen.getByRole('navigation', { name: '看板图层' }))
+  for (const target of targets) {
+    const { title, code, parent } = parts[target]
+    const layer = layers.getByRole('button', { name: `图层：${title}` })
+    expect(layer).toHaveTextContent(code)
+    if (parent) expect(layer.closest('ul')?.parentElement).toHaveTextContent(parts[parent].title)
+    fireEvent.click(layer)
+    expect(container.querySelector(`[data-atlas-target="${target}"]`)).toHaveAttribute('data-atlas-active', 'true')
+    expect(screen.getByLabelText('当前元素')).toHaveValue(target)
+  }
+  fireEvent.click(screen.getByText('全局样式'))
+  fireEvent.click(container.querySelector('[data-atlas-target="curve"]')!)
+  const curve = layers.getByRole('button', { name: '图层：销售曲线', pressed: true })
+  expect(screen.getByLabelText('曲线线宽')).toBeEnabled()
+  fireEvent.keyDown(curve, { key: 'ArrowLeft' })
+  expect(layers.getByLabelText('图层：销售趋势')).toHaveFocus()
+  fireEvent.keyDown(document.activeElement!, { key: 'ArrowDown' })
+  expect(curve).toHaveFocus()
+  fireEvent.click(screen.getByRole('button', { name: '图层' }))
+  fireEvent.click(within(screen.getByRole('dialog')).getByLabelText('图层：刻度与参照'))
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(screen.getByLabelText('当前元素')).toHaveValue('grid')
+})
 
 it('keeps selection and edits through route changes and renders only the product in preview', () => {
   const { container, rerender } = render(<AtlasProject view="map" />)

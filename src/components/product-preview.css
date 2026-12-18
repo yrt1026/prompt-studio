@@ -8,7 +8,6 @@
   --text: #1e2c25;
   --secondary: #56635b;
   --rule: #d9dfd6;
-  --on-accent: white;
   --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
   container: forma / inline-size;
   position: relative;
@@ -39,7 +38,6 @@
   --text: #f0f3ee;
   --secondary: #aeb6ae;
   --rule: #363c38;
-  --on-accent: #151810;
 }
 
 .forma button {
@@ -166,15 +164,11 @@
   padding: 0 1.55em;
   min-height: 3.32em;
   background: var(--product-accent);
-  color: var(--on-accent);
   border-radius: var(--product-radius);
   font-size: min(1.62cqw, 16px);
   font-weight: 600;
   letter-spacing: .045em;
   white-space: nowrap;
-}
-@supports (color: contrast-color(red)) {
-  .forma .product-cta { color: contrast-color(var(--product-accent)); }
 }
 .forma .product-cta svg { width: 1.4em; }
 .forma button.product-cta:hover { filter: brightness(1.08); }

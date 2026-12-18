@@ -12,7 +12,7 @@ import type { AtlasConfig, AtlasTarget } from './model'
 import OrderLedger from './OrderLedger'
 import './Dashboard.css'
 
-type Section = 'overview' | 'trend' | 'channels' | 'orders'
+export type Section = 'overview' | 'trend' | 'channels' | 'orders'
 const sections = [
   { key: 'overview', title: '经营概览', Icon: LayoutGrid }, { key: 'trend', title: '指标趋势', Icon: ChartNoAxesCombined },
   { key: 'channels', title: '渠道构成', Icon: ChartPie }, { key: 'orders', title: '订单明细', Icon: ReceiptText },
@@ -20,7 +20,7 @@ const sections = [
 
 function Control({ live, children, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { live: boolean }) {
   return live ? <button type="button" {...props}>{children}</button>
-    : <span className={props.className} data-here={props['aria-current']}>{children}</span>
+    : <span className={props.className} data-here={props['aria-current']} data-filtered={props['aria-pressed'] || undefined}>{children}</span>
 }
 
 function Sheet({ title, close, children }: { title: string; close: () => void; children: ReactNode }) {
@@ -71,6 +71,54 @@ function Commands({ orders, jump, lookup, open }: {
       在订单明细中搜索 <CornerDownLeft size={14} />
     </button>}
   </div>
+}
+
+export function AtlasLogo() {
+  return <div className="at-logo">
+    <svg viewBox="0 0 40 36" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
+      <path d="m2 33 16-29a2.3 2.3 0 0 1 4 0l16 29M9 33l11-20 11 20M16 33l4-7 4 7" />
+    </svg>ATLAS
+  </div>
+}
+
+export function AtlasLinks({ section, channel, interactive, expanded, setExpanded, jump, filterChannel, help }: {
+  section: Section; channel: Channel | 'all'; interactive: boolean; expanded: boolean
+  setExpanded: (open: boolean) => void; jump: (key: Section) => void
+  filterChannel: (key: Channel | 'all') => void; help?: () => void
+}) {
+  return <nav className="at-links" aria-label="经营导航">
+    <div className="at-store"><Store size={17} />栖物研究所</div>
+    <div className="at-nav-title">工作区</div>
+    {sections.map(({ key, title, Icon }) => <Control key={key} live={interactive} className="at-nav-item"
+      aria-current={section === key ? 'location' : undefined} onClick={() => jump(key)}>
+      <Icon size={17} />{title}
+    </Control>)}
+    <Control className="at-nav-title at-expand" live={interactive} aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+      渠道筛选 <ChevronDown size={14} />
+    </Control>
+    {expanded && CHANNELS.map(key => <Control key={key} live={interactive} className="at-nav-item at-source"
+      aria-pressed={key === channel} onClick={() => filterChannel(key === channel ? 'all' : key)}>
+      <i style={{ backgroundColor: channelColor(key) }} />{key}
+    </Control>)}
+    <div className="at-terrain" aria-hidden="true">
+      <svg viewBox="0 0 208 130" fill="none" preserveAspectRatio="none">
+        {Array.from({ length: 18 }, (_, i) => <path key={i}
+          d={`M-5 ${42 + i * 5} C58 ${-47 + i * 10} 67 ${144 - i * 4} 143 ${47 + i * 3} S205 ${9 + i * 7} 218 ${19 + i * 6}`} />)}
+      </svg>
+    </div>
+    {help && <Control className="at-nav-item at-help" live={interactive} onClick={help}>
+      <CircleHelp size={17} />数据口径
+    </Control>}
+  </nav>
+}
+
+export function atlasStyle(config: AtlasConfig) {
+  return {
+    '--at-accent': config.accent, '--at-radius': `${config.radius}px`, '--at-nav-width': `${config.navWidth}px`,
+    '--at-font-size': `${config.fontSize}px`, '--at-heading-size': `${config.headingSize}px`,
+    '--at-metric-size': `${config.metricSize}px`, '--at-trend-accent': config.trendAccent ?? config.accent,
+    '--at-trend-radius': `${config.trendRadius ?? config.radius}px`,
+  } as CSSProperties
 }
 
 interface DashboardProps {
@@ -165,50 +213,19 @@ export default function Dashboard({ config, selected, readOnly = false, onSelect
       value: channel, change: (value: string) => setChannel(value as Channel | 'all') },
   ]
 
-  const nav = <nav className="at-links" aria-label="经营导航">
-    <div className="at-store"><Store size={17} />栖物研究所</div>
-    <div className="at-nav-title">工作区</div>
-    {sections.map(({ key, title, Icon }) => <Control key={key} live={interactive} className="at-nav-item"
-      aria-current={section === key ? 'location' : undefined} onClick={() => jump(key)}>
-      <Icon size={17} />{title}
-    </Control>)}
-    <Control className="at-nav-title at-expand" live={interactive} aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-      渠道筛选 <ChevronDown size={14} />
-    </Control>
-    {expanded && CHANNELS.map(key => <Control key={key} live={interactive} className="at-nav-item at-source"
-      aria-pressed={key === channel} onClick={() => { filterChannel(key === channel ? 'all' : key); jump('overview') }}>
-      <i style={{ backgroundColor: channelColor(key) }} />{key}
-    </Control>)}
-    <div className="at-terrain" aria-hidden="true">
-      <svg viewBox="0 0 208 130" fill="none" preserveAspectRatio="none">
-        {Array.from({ length: 18 }, (_, i) => <path key={i}
-          d={`M-5 ${42 + i * 5} C58 ${-47 + i * 10} 67 ${144 - i * 4} 143 ${47 + i * 3} S205 ${9 + i * 7} 218 ${19 + i * 6}`} />)}
-      </svg>
-    </div>
-    <Control className="at-nav-item at-help" live={interactive} onClick={() => setSheet('数据口径')}>
-      <CircleHelp size={17} />数据口径
-    </Control>
-  </nav>
+  const nav = <AtlasLinks section={section} channel={channel} interactive={interactive} expanded={expanded}
+    setExpanded={setExpanded} jump={jump} filterChannel={key => { filterChannel(key); jump('overview') }}
+    help={() => setSheet('数据口径')} />
   const shortcutLabel = /^(Mac|iPhone|iPad|iPod)/.test(navigator.platform) ? '⌘ K' : 'Ctrl K'
   const search = <Control live={interactive} className="at-search" aria-label="搜索与跳转" title={`搜索与跳转（${shortcutLabel}）`} onClick={() => setSheet('搜索与跳转')}>
     <Search size={16} /><span>搜索与跳转</span><kbd>{shortcutLabel}</kbd>
   </Control>
-  const style = {
-    '--at-accent': config.accent, '--at-radius': `${config.radius}px`, '--at-nav-width': `${config.navWidth}px`,
-    '--at-font-size': `${config.fontSize}px`, '--at-heading-size': `${config.headingSize}px`,
-    '--at-metric-size': `${config.metricSize}px`, '--at-trend-accent': config.trendAccent ?? config.accent,
-    '--at-trend-radius': `${config.trendRadius ?? config.radius}px`,
-  } as CSSProperties
-  return <div ref={root} className="atlas-dashboard" style={style} data-theme={config.theme} data-density={config.density}
+  return <div ref={root} className="atlas-dashboard" style={atlasStyle(config)} data-theme={config.theme} data-density={config.density}
     data-interactive={interactive} onClick={onSelect && inspect}
     onKeyDown={onSelect && (e => { if (e.key === 'Enter' || e.key === ' ') inspect(e) })}>
     <div className="at-frame">
       <div className="at-nav" {...mark('navigation', '经营导航')}>
-        <div className="at-logo">
-          <svg viewBox="0 0 40 36" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
-            <path d="m2 33 16-29a2.3 2.3 0 0 1 4 0l16 29M9 33l11-20 11 20M16 33l4-7 4 7" />
-          </svg>ATLAS
-        </div>
+        <AtlasLogo />
         <div className="at-side">{nav}</div>
         <div className="at-mobile">{search}
           <Control live={interactive} className="at-menu" aria-label="打开经营导航" onClick={() => setSheet('经营导航')}><Menu size={21} /></Control>

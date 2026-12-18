@@ -1,12 +1,18 @@
 import { useEffect, useLayoutEffect, useRef, useState, type Dispatch, type ReactNode } from 'react'
-import { Bookmark, Columns2, LocateFixed, Monitor, Redo2, RotateCcw, Smartphone, Undo2 } from 'lucide-react'
+import {
+  Bookmark, ChevronRight, Columns2, Columns3, Layers3, LocateFixed, Maximize2, Minimize2, Monitor,
+  PanelLeftClose, PanelLeftOpen, Redo2, RotateCcw, Smartphone, Undo2,
+} from 'lucide-react'
+import { Magnifier, PresetProofs } from './ChartBench'
 import Dashboard from './Dashboard'
 import { Editor, type Tab } from './Editor'
 import { initial, type State, type Action } from './history'
+import { Layers } from './Layers'
+import { presets } from './model'
 import { Sheet } from './PromptSheet'
 import { Sample, type Focus } from './Sample'
 import { Snapshots } from './Snapshots'
-import type { Design, Section } from './prompts'
+import { parts, targets, type Design, type Section } from './prompts'
 
 interface WorkshopProps {
   state: State
@@ -18,6 +24,7 @@ type Reference = { previous?: Design; key: string }
 
 interface StageProps extends Focus {
   present: Design
+  zoom: boolean
   base?: Design
   focusRequest: number
   children: ReactNode
@@ -35,8 +42,8 @@ function locate(viewport: HTMLElement, target: Element, center: boolean) {
   }
 }
 
-function Stage({ present, selected, onSelect, base, focusRequest, children }: StageProps) {
-  const [phone, setPhone] = useState(false)
+function Stage({ present, selected, onSelect, base, focusRequest, children, zoom }: StageProps) {
+  const [phone, setPhone] = useState(() => window.matchMedia?.('(max-width: 740px)').matches ?? false)
   const [actual, setActual] = useState(false)
   const [showBase, setShowBase] = useState(false)
   const scene = useRef<HTMLDivElement>(null)
@@ -71,9 +78,10 @@ function Stage({ present, selected, onSelect, base, focusRequest, children }: St
     pending.current = window.requestAnimationFrame(position)
   }
   useLayoutEffect(() => {
-    reveal(false)
+    if (!zoom) reveal(false)
     return cancelLocate
-  }, [selected, focusRequest, phone, actual, comparing])
+  }, [selected, focusRequest, phone, actual, comparing, zoom])
+  if (zoom) return <Magnifier config={present.config} selected={selected} onSelect={onSelect} />
   return (
     <section className="atw-stage" aria-label="实时看板">
       <div className="atw-devices">
@@ -114,9 +122,13 @@ function Stage({ present, selected, onSelect, base, focusRequest, children }: St
 export function Workshop({ state, send, saved }: WorkshopProps) {
   const [tab, setTab] = useState<Tab>('local')
   const [focusRequest, setFocusRequest] = useState(0)
-  const [dialog, setDialog] = useState<'reset' | 'snapshots' | null>(null)
+  const [dialog, setDialog] = useState<'reset' | 'snapshots' | 'layers' | 'presets' | null>(null)
   const [reference, setReference] = useState<Reference | null>(null)
+  const [zoom, setZoom] = useState(false)
+  const [folded, setFolded] = useState(false)
   const { past, future, snapshots, selected, present } = state
+  const styleName = presets[present.config.theme].name
+  const inTrend = (id: typeof selected) => id === 'trend' || parts[id].parent === 'trend'
   const versions = [
     ...(reference?.previous ? [{ key: 'previous', name: '上次调整前', design: reference.previous }] : []),
     { key: 'initial', name: '默认设计', design: initial.present },
@@ -124,6 +136,7 @@ export function Workshop({ state, send, saved }: WorkshopProps) {
   ]
   const chosen = reference && (versions.find(v => v.key === reference.key) ?? versions[0])
   function compare(name?: string) {
+    setZoom(false)
     // Freeze the actual prior version, not a moving undo pointer or a generic preset.
     const previous = past.at(-1)
     setReference({ previous, key: name ? `snapshot:${name}` : previous ? 'previous' : 'initial' })
@@ -136,8 +149,9 @@ export function Workshop({ state, send, saved }: WorkshopProps) {
   function focus(id: Section) {
     setTab(id === 'global' ? 'global' : 'local')
     if (id !== 'global') {
+      if (!inTrend(id)) setZoom(false)
       // A diff heading can request the already-selected element on a hidden canvas.
-      if (tab === 'diff' && id === selected) setFocusRequest(n => n + 1)
+      if (id === selected) setFocusRequest(n => n + 1)
       send({ type: 'select', id })
     }
   }
@@ -155,18 +169,38 @@ export function Workshop({ state, send, saved }: WorkshopProps) {
   }, [dialog, send])
 
   return (
-    <main className="atw-workshop" aria-label="工作台">
+    <main className="atw-workshop" aria-label="工作台" data-folded={folded}>
+      <aside className="atw-rail" hidden={folded}>
+        <h1><Layers3 size={17} />看板图层<span>{targets.length}</span></h1>
+        <Layers selected={selected} onSelect={focus} />
+        <button type="button" className="atw-theme" aria-label={`编辑当前风格：${styleName}`} onClick={() => setTab('global')}>
+          <i style={{ background: present.config.accent }} />
+          <span>{styleName}<small>{present.config.accent}</small></span>
+          <ChevronRight size={16} />
+        </button>
+      </aside>
       <div className="atw-tools">
-        <h1>工作台</h1>
-        <button type="button" className="atw-icon" aria-label="撤销" title="撤销" disabled={!past.length} onClick={() => send({ type: 'undo' })}><Undo2 size={17} /></button>
+        <button type="button" className="atw-icon atw-fold" aria-label={folded ? '展开图层' : '收起图层'}
+          title={folded ? '展开图层' : '收起图层'} aria-expanded={!folded}
+          onClick={() => { setFolded(!folded); setFocusRequest(n => n + 1) }}>
+          {folded ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
+        </button>
+        <button type="button" className="atw-show-layers" aria-haspopup="dialog" onClick={() => setDialog('layers')}><Layers3 size={16} />图层</button>
+        <button type="button" className="atw-styles" aria-haspopup="dialog" onClick={() => setDialog('presets')}><Columns3 size={16} />预设对比</button>
+        {!reference && inTrend(selected) && <button type="button" className="atw-zoom" aria-pressed={zoom}
+          onClick={() => { setZoom(!zoom); setTab('local') }}>
+          {zoom ? <><Minimize2 size={16} />返回看板</> : <><Maximize2 size={16} />放大趋势图</>}
+        </button>}
+        <button type="button" className="atw-icon atw-undo" aria-label="撤销" title="撤销" disabled={!past.length} onClick={() => send({ type: 'undo' })}><Undo2 size={17} /></button>
         <button type="button" className="atw-icon" aria-label="重做" title="重做" disabled={!future.length} onClick={() => send({ type: 'redo' })}><Redo2 size={17} /></button>
         <button type="button" className="atw-reset" aria-label="重置" title="重置" onClick={() => setDialog('reset')}><RotateCcw size={15} /><span>重置</span></button>
-        <button type="button" className="atw-button" aria-haspopup="dialog" onClick={() => setDialog('snapshots')}><Bookmark size={15} />快照</button>
-        <button type="button" className="atw-button" aria-pressed={Boolean(reference)} onClick={() => reference ? exitCompare() : compare()}>
-          <Columns2 size={15} />{reference ? '退出对比' : '对比'}
+        <button type="button" className="atw-snap" aria-label="快照" title="快照" aria-haspopup="dialog" onClick={() => setDialog('snapshots')}><Bookmark size={15} /><span>快照</span></button>
+        <button type="button" className="atw-versions" aria-label={reference ? '退出对比' : '对比'}
+          title={reference ? '退出版本对比' : '对比之前的版本或指定快照'} aria-pressed={Boolean(reference)} onClick={() => reference ? exitCompare() : compare()}>
+          <Columns2 size={15} /><span>{reference ? '退出对比' : '版本对比'}</span>
         </button>
       </div>
-      <Stage present={present} selected={selected} onSelect={focus} base={chosen?.design} focusRequest={focusRequest}>
+      <Stage present={present} selected={selected} onSelect={focus} base={chosen?.design} focusRequest={focusRequest} zoom={zoom}>
         {reference && chosen && (
           <select aria-label="对照版本" value={chosen.key} onChange={e => setReference({ ...reference, key: e.target.value })}>
             {versions.map(({ key, name }) => <option key={key} value={key}>{key.startsWith('snapshot:') && '快照 · '}{name}</option>)}
@@ -174,6 +208,17 @@ export function Workshop({ state, send, saved }: WorkshopProps) {
         )}
       </Stage>
       <Editor state={state} send={send} tab={tab} setTab={setTab} focus={focus} saved={saved} base={chosen?.design} />
+      {dialog === 'presets' && (
+        <PresetProofs config={present.config} close={() => setDialog(null)} adopt={theme => {
+          send({ type: 'change', patch: presets[theme].settings })
+          setDialog(null)
+        }} />
+      )}
+      {dialog === 'layers' && (
+        <Sheet title="看板图层" close={() => setDialog(null)}>
+          <Layers selected={selected} onSelect={id => { focus(id); setDialog(null) }} />
+        </Sheet>
+      )}
       {dialog === 'snapshots' && (
         <Snapshots snapshots={snapshots} saved={saved} compare={compare} close={() => setDialog(null)}
           send={action => {

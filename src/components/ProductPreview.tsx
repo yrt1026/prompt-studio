@@ -1,16 +1,17 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, KeyboardEvent, MouseEvent } from 'react'
-import type { PresetId, PreviewElementId, StudioConfig } from '../prompt-engine'
-import ProductArtwork from './ProductArtwork'
+import { contrastColor } from '../contrast'
+import type { PreviewElementId, StudioConfig } from '../prompt-engine'
+import ProductArtwork, { type ArtworkOptions } from './ProductArtwork'
 import './product-preview.css'
 
-interface ProductPreviewProps {
+interface ProductPreviewProps extends ArtworkOptions {
   config: StudioConfig
-  presetId: PresetId
   highlightedElement: PreviewElementId | null
   onSelect?: (elementId: PreviewElementId) => void
   style: CSSProperties
   testId: string
+  piece?: Exclude<PreviewElementId, 'description'>
   mode?: 'map' | 'preview' | 'studio'
 }
 
@@ -87,8 +88,11 @@ const features = [
   { name: '随身收纳', text: '磁吸入盒，随放随充', path: 'M4 17q0-9 10-9h12q10 0 10 9v5q0 10-10 10H14Q4 32 4 22ZM4 17q16 3 32 0M19 25h2' },
 ]
 
-function ProductDocument({ config, presetId, highlightedElement, onSelect, mode }: Omit<ProductPreviewProps, 'style' | 'testId'>) {
+function ProductDocument({
+  config, presetId, highlightedElement, onSelect, mode, piece, finish, onFinishChange,
+}: Omit<ProductPreviewProps, 'style' | 'testId'>) {
   const [topic, setTopic] = useState<number | null>(null)
+  const Title = piece ? 'h2' : 'h1'
   const Action = mode === 'preview' || onSelect ? 'button' : 'span'
 
   function target(id: PreviewElementId, label?: string) {
@@ -117,7 +121,7 @@ function ProductDocument({ config, presetId, highlightedElement, onSelect, mode 
 
   return (
     <article className={`product-document theme-${presetId} type-${config.typography} density-${config.density} shadow-${config.shadow}`}>
-      <header className="product-header">
+      {!piece && <header className="product-header">
         <div className="product-brand">
           <svg viewBox="0 0 34 32" aria-hidden="true" fill="currentColor">
             <path d="M1 29 11 6q1-3 4-3h18l-3 7H16L8 29Zm11 0 6-15h11l-3 7h-4l-3 8Z" />
@@ -131,33 +135,37 @@ function ProductDocument({ config, presetId, highlightedElement, onSelect, mode 
             ))}
           </nav>
         ) : <span className="product-model">WIRELESS AUDIO　/　FA–01</span>}
-      </header>
-      <section className={`product-hero align-${config.heroAlignment}`} {...target('hero', '选择主视觉版式')}>
-        <div className="hero-copy">
-          <div className="product-kicker">静听一号 <i /> 真无线降噪耳机</div>
-          <h1 className="product-title" data-testid="preview-content" {...target('content')} aria-label="让每一程，都有自己的节奏。">让每一程，<em>都有自己的节奏。</em></h1>
-          <p className="product-description" {...target('description')}>为日常通勤与专注时刻设计。轻巧佩戴，自在聆听，把喜欢的声音带在身边。</p>
-          <Action
+      </header>}
+      {piece !== 'details' && <section className={`product-hero align-${config.heroAlignment}`} {...target('hero', '选择主视觉版式')}>
+        {piece !== 'visual' && <div className="hero-copy">
+          {piece !== 'action' && <>
+            <div className="product-kicker">静听一号 <i /> 真无线降噪耳机</div>
+            <Title className="product-title" data-testid="preview-content" {...target('content')} aria-label="让每一程，都有自己的节奏。">让每一程，<em>都有自己的节奏。</em></Title>
+            <p className="product-description" {...target('description')}>为日常通勤与专注时刻设计。轻巧佩戴，自在聆听，把喜欢的声音带在身边。</p>
+          </>}
+          {piece !== 'content' && <Action
             className="product-cta"
+            style={{ color: contrastColor(config.primaryColor) }}
             type={Action === 'button' ? 'button' : undefined}
             {...(mode === 'preview' ? { 'aria-haspopup': 'dialog' as const, onClick: () => setTopic(0) } : target('action'))}
           >
             探索静听一号
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h19m-7-7 7 7-7 7" /></svg>
-          </Action>
-        </div>
-        <div className="product-art" {...target('visual', '产品视觉')}>
-          <ProductArtwork key={presetId} presetId={presetId} interactive={mode === 'preview'} />
-        </div>
-      </section>
-      <section className="product-details" {...target('details', '商品细节')}>
+          </Action>}
+        </div>}
+        {(!piece || piece === 'hero' || piece === 'visual') && <div className="product-art" {...target('visual', '产品视觉')}>
+          <ProductArtwork key={presetId} presetId={presetId} interactive={mode === 'preview'}
+            finish={finish} onFinishChange={onFinishChange} />
+        </div>}
+      </section>}
+      {(!piece || piece === 'details') && <section className="product-details" {...target('details', '商品细节')}>
         {features.map(({ name, text, path }) => (
           <div className="detail-cell" key={name}>
             <svg viewBox="0 0 40 40" aria-hidden="true"><path d={path} /></svg>
             <div><strong>{name}</strong><small>{text}</small></div>
           </div>
         ))}
-      </section>
+      </section>}
       {mode === 'preview' && topic !== null && <ProductDialog initialTopic={topic} onDismiss={() => setTopic(null)} />}
     </article>
   )
@@ -179,7 +187,7 @@ export default function ProductPreview({ style, testId, mode = 'studio', ...page
           <div className="browser-address">forma.audio</div>
         </div>
       )}
-      <ProductDocument key={mode} mode={mode} {...page} />
+      <ProductDocument key={page.piece ? `${mode}-${page.piece}-${page.presetId}` : mode} mode={mode} {...page} />
       {frame === 'iphone' && <div className="device-notch" aria-hidden="true" />}
       {frame === 'pixel' && <div className="device-camera" aria-hidden="true" />}
     </div>

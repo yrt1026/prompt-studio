@@ -1,0 +1,62 @@
+/* The specimen has its own typography, controls and accent. Keep the tools outside it. */
+.rl-control-heading, .rl-setting, .rl-color > div, .rl-variants, .rl-segments, .rl-controls button {
+  display: flex;
+  align-items: center;
+}
+.rl-control-heading { justify-content: space-between; margin-bottom: 8px; }
+.rl-controls { border-top: 1px solid var(--ps-ink); padding-top: 5px; font-size: 14px; accent-color: #304b40; }
+.rl-controls h2, .rl-notes h2 { font-size: 18px; font-weight: 650; margin: 0; }
+.rl-controls button { justify-content: center; gap: 6px; min-height: 34px; border: 0; border-radius: 4px; background: none; padding: 0; cursor: pointer; font-size: 13px; }
+.rl-control-heading button { color: var(--ps-accent-ink); min-height: 40px; }
+.rl-control-heading button:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 3px; }
+.rl-control-heading button:disabled { color: var(--ps-muted); cursor: default; }
+.rl-controls p { font-size: 13px; color: var(--ps-muted); margin: 10px 0 0; line-height: 1.6; }
+.rl-variants { gap: 8px; margin-bottom: 14px; }
+.rl-variants button { flex: 1; padding: 5px 5px 7px; flex-direction: column; border: 1px solid #c8c8bd; font-weight: 550; }
+.rl-variants button span { display: block; width: 100%; height: 21px; border-radius: 2px; background: white; border-right: 28px solid; }
+.rl-variants [data-ink='obsidian'] { background: #161d20; }
+.rl-variants [data-ink='editorial'] { background: #efe8d8; }
+.rl-variants [data-ink='forma-neutral'] { background: #c4d3c3; }
+.rl-variants [data-ink='forma-editorial'] { background: #e5bca4; }
+.rl-variants [data-ink='forma-technical'] { background: #131615; }
+.rl-variants button:hover, .rl-variants button[aria-pressed='true'] { background: var(--ps-sheet); border-color: #304b40; }
+.rl-variants button[aria-pressed='true'] { box-shadow: inset 0 0 0 1px #304b40; font-weight: 700; }
+.rl-setting { min-height: 44px; gap: 12px; padding-block: 3px; }
+.rl-setting > span:first-child { min-width: 4em; color: #50524b; }
+.rl-segments, .rl-color > div { flex: 1; min-width: 0; }
+.rl-segments { padding: 2px; border-radius: 5px; background: #e9e8e1; }
+.rl-segments button { flex: 1; color: #50524b; }
+.rl-segments button:hover { color: var(--ps-ink); background: #f2f1ec; }
+.rl-segments button[aria-pressed='true'] { background: white; color: var(--ps-ink); font-weight: 650; box-shadow: 0 1px 2px #33342622; }
+.rl-range input { min-width: 0; height: 34px; margin: 0; flex: 1; cursor: pointer; }
+.rl-range span:last-child { font: 14px var(--ps-mono); text-align: right; min-width: 5ch; }
+.rl-check { gap: 9px; cursor: pointer; }
+.rl-check input { margin: 0; width: 17px; height: 17px; cursor: pointer; }
+.rl-color { flex-wrap: wrap; gap: 4px 12px; margin-bottom: 4px; }
+.rl-color > div { gap: 8px; }
+.rl-color input { min-height: 38px; border: 1px solid #c8c8bd; background: var(--ps-sheet); border-radius: 5px; }
+.rl-color input[type='color'] { min-width: 48px; padding: 0 2px; cursor: pointer; }
+.rl-color input[type='text'] { min-width: 0; flex: 1; font: 14px var(--ps-mono); padding: 0 12px; }
+.rl-color input[aria-invalid='true'] { border-color: var(--ps-accent); }
+.rl-color small { flex-basis: 100%; text-align: right; font-size: 13px; color: var(--ps-accent-ink); }
+.rl-notes {
+  margin-top: 30px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px clamp(24px, 3vw, 48px);
+}
+.rl-notes section { border-top: 1px solid var(--ps-rule); padding-top: 18px; }
+.rl-notes dl { margin: 14px 0 0; font-size: 14px; line-height: 1.65; }
+.rl-notes dl div { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-block: 9px; border-bottom: 1px solid #dcddd5; }
+.rl-notes dt { display: flex; align-items: center; gap: 10px; color: var(--ps-muted); flex-shrink: 0; }
+.rl-notes dd { text-align: right; margin: 0; font-variant-numeric: tabular-nums; }
+.rl-palette dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr)); column-gap: 28px; }
+.rl-palette dd { font-family: var(--ps-mono); user-select: all; }
+.rl-palette i { display: block; width: 32px; height: 24px; border: 1px solid #23251d21; border-radius: 3px; }
+@media (max-width: 950px), (pointer: coarse) {
+  .rl-controls :is(button, input:not([type='checkbox'])) { min-height: 44px; }
+  .rl-color input[type='text'] { font-size: 16px; }
+}
+@media (max-width: 720px) {
+  .rl-notes { grid-template-columns: minmax(0, 1fr); }
+}

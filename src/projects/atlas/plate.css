@@ -1,0 +1,131 @@
+/* Annotation surface: measured leaders share coordinates with the drawing,
+   not the independently scrolling explanation or the full-size detail cut. */
+.atw-plate {
+  display: grid; min-width: 0;
+  grid-template-columns: minmax(0, 1fr) var(--aw-inspector);
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.atw-plate figure { display: contents; }
+.atw-title {
+  display: flex; align-items: center; gap: 18px; padding-inline: var(--aw-pad); min-height: var(--aw-bar);
+  border-bottom: 1px solid var(--aw-cut);
+}
+.atw-title h1 { font-size: 16px; font-weight: 700; }
+.atw-title > span { color: var(--aw-quiet); font-size: 13px; }
+.atw-title .atw-options { flex: none; margin-left: auto; }
+.atw-title .atw-options button { padding: 0 12px; }
+.atw-scroll { container-type: size; display: grid; align-content: safe center; overflow: auto; background: var(--aw-grid); }
+.atw-register { display: none; }
+.atw-drawing {
+  --aw-margin: clamp(148px, 10.8vw, 188px);
+  width: min(100%, 2 * var(--aw-margin) + clamp(340px, (100cqh - 50px) * var(--aw-to-row, 1.6), 1280px));
+  margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center;
+  padding: 24px var(--aw-margin); min-height: 280px; position: relative;
+}
+.atw-drawing .atw-print { box-shadow: 0 0 0 1px #203f6329, 0 8px 22px #203f6317; }
+.atw-wires { position: absolute; inset: 0; pointer-events: none; width: 100%; height: 100%; overflow: visible; }
+.atw-wires g { color: #607d9c; stroke: currentColor; fill: none; stroke-width: 1; stroke-linejoin: round; }
+.atw-wires circle { pointer-events: all; cursor: pointer; }
+.atw-wires circle:first-of-type { stroke: #fff; fill: currentColor; }
+.atw-wires g[data-branch=false] path { opacity: .4; }
+.atw-wires g[data-branch=false] circle { opacity: .75; }
+.atw-wires g[data-branch=true] { color: #478fd3; }
+.atw-wires g[data-current=true] { color: #0876df; stroke-width: 1.7; }
+.atw-note {
+  position: absolute; transform: translateY(-50%); height: 44px; top: 50%; gap: 7px;
+  padding-inline: 2px; font-size: 13px; background: transparent;
+}
+.atw-note[data-side=left] { right: calc(100% - var(--aw-margin) + clamp(20px, 1.9vw, 42px)); flex-direction: row-reverse; }
+.atw-note[data-side=right] { left: calc(100% - var(--aw-margin) + clamp(20px, 1.9vw, 42px)); }
+.atw-note span {
+  display: inline-grid; place-items: center; height: 27px; min-width: 29px; padding-inline: 4px;
+  font: 600 12px var(--aw-mono); color: var(--aw-text); background: #fff;
+  border: 1px solid #9fb0c4; border-radius: 4px;
+}
+.atw-note strong { font-weight: 650; }
+.atw-note[data-child=true] strong { color: var(--aw-quiet); font-weight: 510; }
+.atw-note[data-child=true] span { min-width: 38px; height: 23px; font-size: 11px; border-color: #b9c9da; }
+.atw-note[data-branch=true] span { border-color: #70aee5; color: var(--aw-blue); background: #f7fbff; }
+.atw-note[data-branch=true] strong { color: #095597; font-weight: 620; }
+.atw-note[aria-pressed=true] strong, .atw-note:hover strong { color: #004d9a; font-weight: 740; }
+.atw-note[aria-pressed=true] span, .atw-note:hover span { background: var(--aw-blue); color: #fff; border-color: var(--aw-blue); }
+.atw-caption {
+  grid-row: 1 / -1; grid-column: 2; display: flex; flex-direction: column; overflow: auto;
+  border-left: 1px solid var(--aw-cut); padding-inline: var(--aw-pad);
+}
+.atw-step {
+  display: flex; align-items: center; gap: 7px; color: var(--aw-text); font-size: 13px;
+  margin-inline: calc(-1 * var(--aw-pad)); padding-inline: var(--aw-pad); min-height: var(--aw-bar); border-bottom: 1px solid var(--aw-cut);
+}
+.atw-step button:first-of-type { margin-left: auto; }
+.atw-step span:first-child { width: 13px; height: 13px; border-radius: 3px; border: 1px solid #14283f20; }
+.atw-step span:last-of-type { font: 12px var(--aw-mono); color: var(--aw-quiet); }
+.atw-subject { padding-block: 22px 14px; }
+.atw-subject h2 { font-size: 21px; display: flex; align-items: baseline; gap: 12px; }
+.atw-subject h2 span { color: var(--aw-blue); font: 500 19px var(--aw-mono); letter-spacing: -.045em; }
+.atw-subject > div:empty { display: none; }
+.atw-cut small { display: flex; align-items: center; gap: 6px; margin-bottom: 7px; }
+.atw-detail { overflow: clip; position: relative; height: clamp(126px, 19vh, 200px); border-radius: 7px; border: 1px solid var(--aw-cut); }
+.atw-cut[data-part=channels] .atw-detail { height: 184px; }
+.atw-cut[data-part=navigation] .atw-detail { height: 142px; }
+.atw-detail > div { position: absolute; top: 0; left: 0; transform: var(--aw-crop); }
+.atw-explanation { padding: 18px 0; }
+.atw-explanation p { font-size: 15px; line-height: 1.8; overflow-wrap: anywhere; }
+.atw-explanation p + p { color: var(--aw-text); font-size: 14px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--aw-cut); }
+.atw-explanation b { display: block; margin-bottom: 4px; font-size: 12px; color: var(--aw-quiet); font-weight: 650; letter-spacing: .08em; }
+.atw-explanation em { color: var(--aw-blue); font-size: 12px; font-style: normal; }
+.atw-actions { display: flex; gap: 10px; margin-top: auto; padding-block: 14px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--aw-cut); }
+.atw-actions > :is(a, button) { flex: 1; min-height: 42px; }
+
+@media (max-width: 1120px) {
+  .atw-drawing { --aw-margin: 72px; }
+  .atw-note { width: 44px; }
+  .atw-note strong { display: none; }
+  .atw-note[data-side=left] { right: calc(100% - 50px); }
+  .atw-note[data-side=right] { left: calc(100% - 50px); }
+  .atw-register { display: block; padding: 10px var(--aw-pad) 16px; background: var(--aw-panel); }
+  .atw-register div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--aw-cut); }
+  .atw-register button { justify-content: start; font-size: 12px; gap: 4px; }
+  .atw-register button:first-child { font-weight: 690; }
+  .atw-register span { color: var(--aw-quiet); font: 11px var(--aw-mono); }
+  .atw-register button[data-branch=true] span { color: var(--aw-blue); }
+  .atw-register button[aria-pressed=true], .atw-register button[aria-pressed=true] span { color: var(--aw-blue); font-weight: 700; }
+}
+@media (max-width: 900px) {
+  .atw-plate { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
+  .atw-title { gap: 10px; }
+  .atw-title .atw-options { padding: 0; }
+  .atw-drawing { --aw-margin: 60px; padding-block: 14px; }
+  .atw-note[data-side=left] { right: calc(100% - 44px); }
+  .atw-note[data-side=right] { left: calc(100% - 44px); }
+  .atw-caption { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-column: 1; grid-row: 3; padding-bottom: env(safe-area-inset-bottom); border-left: 0; border-top: 1px solid var(--aw-cut); }
+  .atw-cut { display: none; }
+  .atw-step { grid-area: 1 / 2; border: 0; margin: 0; padding: 0; }
+  .atw-subject { grid-area: 1 / 1; padding: 8px 0 0; }
+  .atw-subject h2, .atw-subject h2 span { font-size: 18px; }
+  .atw-explanation { grid-column: 1 / -1; padding: 6px 0; overflow: auto; max-height: 22dvh; }
+  .atw-explanation p { display: grid; grid-template-columns: 2.8em minmax(0, 1fr); align-items: baseline; font-size: 14px; }
+  .atw-explanation p + p { font-size: 13px; margin-top: 4px; border: 0; padding: 0; }
+  .atw-actions { grid-column: 1 / -1; padding: 4px 0 8px; border: none; }
+  .atw-actions > :is(a, button) { min-height: 44px; }
+}
+@media (max-width: 650px) {
+  .atw-title > span { display: none; }
+  .atw-title .atw-options button { padding: 0 8px; }
+  .atw-drawing { --aw-margin: 54px; padding-block: 10px; }
+  .atw-wires g { stroke-width: .85; }
+  .atw-wires g[data-current=true] { stroke-width: 1.25; }
+  .atw-step { font-size: 0; gap: 0; }
+  .atw-step span:first-child { display: none; }
+  .atw-subject h2 { gap: 8px; }
+  .atw-subject .atw-branch { font-size: 12px; }
+}
+@media (max-width: 450px) {
+  .atw-subject .atw-branch + .atw-branch { margin-left: 6px; }
+  .atw-subject .atw-branch svg { display: none; }
+  .atw-register { padding-inline: 6px; }
+  .atw-register div { grid-template-columns: 30% 33% 37%; }
+}
+@media (max-width: 900px) and (max-height: 670px) {
+  .atw-explanation { max-height: max(55px, 100dvh - 518px - env(safe-area-inset-bottom)); }
+}
