@@ -8,7 +8,7 @@
 
 A person comparing three dashboards may want only the colors of one chart. Asking for the whole dashboard in a new project also imports its business vocabulary, layout and behavior. Sending a URL to a local editor has a second problem: another browser has different settings, and an AI assistant might not reach that site at all.
 
-The goal is a reference that someone outside the original session can use. The complete projects show how a design works in context. The library lets a person name the part they want, choose a variant, and say what the recipient should and should not borrow.
+The purpose of comparison is discovery. A person may recognize a preference only after seeing alternatives, or rule out all of them. No particular palette is a user requirement. A portable reference is one way to communicate that judgment, not a prerequisite for making it. The complete projects give each choice context.
 
 ## Boundaries
 
@@ -26,4 +26,4 @@ Hand-curating each item costs more than listing every selectable node, but keeps
 
 ## Acceptance path
 
-Pick the white ATLAS trend, change the line, then send the reference to a second, clean browser. Compare the rendered path, colors, parameters and text. Ensure the palette-only instruction does not request a dashboard. Open the files without the app and check that the image, scope and specs agree. Return to the original project and verify its settings and snapshots are undisturbed. Repeat for a FORMA reference and test narrow screens and denied storage.
+Compare the same ATLAS trend across presets and describe a difference in ordinary language. For the optional handoff, pick any preset, change the line, then send the reference to a second, clean browser. Compare the rendered path, colors, parameters and text. Ensure the palette-only instruction does not request a dashboard. Open the files without the app and check that the image, scope and specs agree. Return to the original project and verify its settings and snapshots are undisturbed. Repeat for a FORMA reference and test narrow screens and denied storage.
