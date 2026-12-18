@@ -18,6 +18,34 @@ function Example() {
 
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals() })
 
+it('shows a read-only detail cut from the current design, keeping a single set of focus targets', () => {
+  const config = { ...initial.present.config, lineWidth: 5, curve: 'linear' as const }
+  const focus = { selected: 'curve' as const, onSelect: vi.fn() }
+  const { container } = render(<Plate design={{ config, edits: {} }} {...focus}>
+    <Dashboard config={config} {...focus} />
+  </Plate>)
+  const detail = container.querySelector('.atw-detail')
+  expect(detail).toHaveAttribute('inert')
+  expect(detail?.querySelector('.at-plot path[data-atlas-trace]')).toHaveAttribute('stroke-width', '5')
+  expect(detail?.querySelector('button, [tabindex]')).toBeNull()
+  expect(container.querySelectorAll('[data-atlas-target]')).toHaveLength(targets.length)
+})
+
+it('steps through layers and isolates just the active family without losing canvas selection', () => {
+  const { container } = render(<Example />)
+  fireEvent.click(screen.getByLabelText('下一处标注'))
+  expect(screen.getByLabelText('标注：销售曲线')).toHaveAttribute('aria-pressed', 'true')
+  fireEvent.click(screen.getByRole('button', { name: '仅看本组' }))
+  const visible = () => [...container.querySelectorAll('[data-atlas-note]')].map(note => note.getAttribute('data-atlas-note'))
+  expect(visible()).toEqual(['trend', 'curve', 'grid'])
+  fireEvent.click(screen.getByText('status'))
+  expect(visible()).toEqual(['orders', 'row', 'status'])
+  fireEvent.click(screen.getByLabelText('上一处标注'))
+  fireEvent.click(screen.getByRole('button', { name: '全部标注' }))
+  expect(visible()).toEqual(targets)
+  expect(screen.getByLabelText('标注：数据行')).toHaveAttribute('aria-pressed', 'true')
+})
+
 it('pins the current strokes and the interior of a ring segment in screen space, not the chart boxes', () => {
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
     if (this.classList.contains('atw-drawing')) return new DOMRect(40, 100, 800, 600)

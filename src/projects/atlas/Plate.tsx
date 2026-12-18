@@ -1,6 +1,7 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { ArrowUpRight, SlidersHorizontal } from 'lucide-react'
-import type { AtlasTarget } from './model'
+import { memo, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { ChevronLeft, ChevronRight, ScanSearch, SlidersHorizontal } from 'lucide-react'
+import { presets, type AtlasTarget } from './model'
+import Dashboard from './Dashboard'
 import { instruction, parts, targets, type Design } from './prompts'
 import { Branch, observeSize, Sample, type Focus } from './Sample'
 import { PromptSheet } from './PromptSheet'
@@ -87,11 +88,53 @@ function project(drawing: HTMLElement) {
   })
 }
 
+// A live detail cut, in the original 1280 px coordinate system. Measure the
+// marked copy so the detail itself never has duplicate selection targets.
+const Detail = memo(function Detail({ design }: { design: Design }) {
+  return <div className="atw-layout" style={{ width: 1280 }}><Dashboard config={design.config} readOnly /></div>
+})
+
+function frameDetail(drawing: HTMLElement, frame: HTMLElement, id: AtlasTarget) {
+  const width = frame.clientWidth
+  const height = frame.clientHeight
+  const page = drawing.querySelector<HTMLElement>('.atw-layout')!
+  const bounds = page.getBoundingClientRect()
+  if (!width || !height || !bounds.width) return
+  const target = drawing.querySelector(`[data-atlas-target="${id}"]`)!
+  const subject = target.querySelector('.at-metric, .at-plot, .at-ring') ?? target
+  const box = subject.getBoundingClientRect()
+  const ratio = page.offsetWidth / bounds.width
+  const zoom = id === 'sparkline' || id === 'status' ? 2 : 1
+  const w = width / zoom
+  const h = height / zoom
+  // Show the first columns of a table, the peak neighbourhood of a trace,
+  // or the centre of small features. Keep the crop within the source page.
+  const x = (box.left - bounds.left) * ratio + (id === 'grid' || id === 'orders' || id === 'row' ? -10
+    : box.width * ratio * (id === 'trend' || id === 'curve' ? .56 : .5) - w / 2)
+  const peak = subject.querySelector('[data-atlas-trace]')?.getBoundingClientRect().top
+  let y = (box.top - bounds.top) * ratio
+  if (id !== 'navigation' && id !== 'orders') y += (box.height * ratio - h) / 2
+  if (peak && (id === 'trend' || id === 'curve')) y = Math.min(y, (peak - bounds.top) * ratio - 12)
+  const left = Math.max(0, Math.min(x, page.offsetWidth - w))
+  const top = Math.max(0, Math.min(y, page.offsetHeight - h))
+  frame.style.setProperty('--aw-crop', `scale(${zoom}) translate(${-left}px, ${-top}px)`)
+}
+
 export function Plate({ design, selected, onSelect, children }: Focus & { design: Design; children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null)
+  const detail = useRef<HTMLDivElement>(null)
   const [pins, setPins] = useState<ReturnType<typeof project>>([])
+  const [isolate, setIsolate] = useState(false)
   const part = parts[selected]
-  const inBranch = (id: AtlasTarget) => (parts[id].parent ?? id) === (part.parent ?? selected)
+  const index = targets.indexOf(selected)
+  const group = part.parent ?? selected
+  const inBranch = (id: AtlasTarget) => (parts[id].parent ?? id) === group
+  const labels = isolate ? targets.filter(inBranch) : targets
+  useLayoutEffect(() => {
+    const drawing = root.current!
+    const frame = detail.current!
+    return observeSize([frame, drawing.querySelector('.atw-print')!], () => frameDetail(drawing, frame, selected))
+  }, [design, selected])
   useLayoutEffect(() => {
     const drawing = root.current!
     // Fit through the last annotation, not the entire order ledger. The ratio
@@ -103,7 +146,7 @@ export function Plate({ design, selected, onSelect, children }: Focus & { design
     }
     const nodes = drawing.querySelectorAll('.atw-print, [data-atlas-target], [data-atlas-note]')
     return observeSize([drawing, ...nodes], () => setPins(project(drawing)))
-  }, [design])
+  }, [design, isolate, group])
 
   useLayoutEffect(() => {
     const drawing = root.current!
@@ -119,8 +162,11 @@ export function Plate({ design, selected, onSelect, children }: Focus & { design
     <main className="atw-plate">
       <div className="atw-title">
         <h1>提示词爆炸图</h1>
-        <span>点选标注或画面，逐层查看设计指令。</span>
-        <PromptSheet design={design} selected={selected} />
+        <span>点选画面或编号，查看对应指令</span>
+        <div role="group" className="atw-options" aria-label="标注范围">
+          <button type="button" aria-pressed={!isolate} onClick={() => setIsolate(false)}>全部标注</button>
+          <button type="button" aria-pressed={isolate} onClick={() => setIsolate(true)}>仅看本组</button>
+        </div>
       </div>
       <figure aria-label="经营看板标注图">
         <div className="atw-scroll" tabIndex={0} aria-label="滚动查看完整标注图">
@@ -135,7 +181,7 @@ export function Plate({ design, selected, onSelect, children }: Focus & { design
                 </g>
               ))}
             </svg>
-            {targets.map(id => (
+            {labels.map(id => (
               <button key={id} type="button" className="atw-note" data-atlas-note={id} data-side={anchors[id][0]}
                 data-child={Boolean(parts[id].parent)} data-branch={inBranch(id)} style={{ top: pins.find(pin => pin.id === id)?.top }}
                 aria-pressed={selected === id} aria-label={`标注：${parts[id].title}`} onClick={() => onSelect(id)}>
@@ -157,15 +203,32 @@ export function Plate({ design, selected, onSelect, children }: Focus & { design
           </nav>
         </div>
         <figcaption className="atw-caption">
+          <div className="atw-step">
+            <span style={{ background: design.config.accent }} />{presets[design.config.theme].name}
+            <button type="button" className="atw-icon" aria-label="上一处标注" disabled={!index}
+              onClick={() => onSelect(targets[index - 1])}><ChevronLeft size={17} /></button>
+            <span>{index + 1} / {targets.length}</span>
+            <button type="button" className="atw-icon" aria-label="下一处标注" disabled={index === targets.length - 1}
+              onClick={() => onSelect(targets[index + 1])}><ChevronRight size={17} /></button>
+          </div>
           <div className="atw-subject">
             <h2><span>{part.code}</span>{part.title}</h2>
             <div><Branch selected={selected} onSelect={onSelect} /></div>
+          </div>
+          <div className="atw-cut" aria-hidden="true" data-part={group}>
+            <small><ScanSearch size={14} />局部特写</small>
+            <div className="atw-detail" ref={detail} inert style={{ width: selected === 'navigation' ? design.config.navWidth : undefined }}>
+              <Detail design={design} />
+            </div>
           </div>
           <div className="atw-explanation" aria-live="polite" aria-atomic="true">
             <p><b>指令</b><span>{instruction(design, selected)}{design.edits[selected] && <em>文案已修正</em>}</span></p>
             <p><b>作用</b><span>{part.effect(design.config)}</span></p>
           </div>
-          <a className="atw-primary" href="#atlas/studio"><SlidersHorizontal size={16} />工作台<ArrowUpRight size={15} /></a>
+          <div className="atw-actions">
+            <PromptSheet design={design} selected={selected} />
+            <a className="atw-primary" href="#atlas/studio"><SlidersHorizontal size={16} />工作台</a>
+          </div>
         </figcaption>
       </figure>
     </main>

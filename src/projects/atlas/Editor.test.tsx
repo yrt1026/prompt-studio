@@ -15,6 +15,14 @@ function Harness() {
   return <Editor state={state} send={send} tab={tab} setTab={setTab} focus={focus} saved base={initial.present} />
 }
 
+it('brings controls back into view when the short-screen inspector is the scroll container', () => {
+  render(<Harness />)
+  const pane = screen.getByLabelText('参数检查器')
+  pane.scrollTop = 240
+  fireEvent.change(screen.getByLabelText('当前元素'), { target: { value: 'curve' } })
+  expect(pane.scrollTop).toBe(0)
+})
+
 it('links each target to a relevant control and keeps the generated parameters live alongside edited prose', () => {
   render(<Harness />)
   const expected = ['展开宽度', '指标字号', '微图线宽', '趋势圆角', '曲线线宽', '上期对比线', '环带宽度', '环带宽度', '隔行底色', '最小行高', '状态样式']
