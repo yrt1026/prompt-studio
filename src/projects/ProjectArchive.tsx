@@ -7,13 +7,22 @@ import './archive.css'
 
 const AtlasCover = lazy(() => import('./AtlasCover'))
 
+export function IndexHeader({ library = false }: { library?: boolean }) {
+  return (
+    <header className="ps-masthead">
+      <StudioBrand />
+      <nav className="ps-views" aria-label="浏览">
+        <a href="#projects" aria-current={library ? undefined : 'page'}>项目档案</a>
+        <a href="#references" aria-current={library ? 'page' : undefined}>参考库</a>
+      </nav>
+    </header>
+  )
+}
+
 export default function ProjectArchive() {
   return (
     <div className="ps-archive">
-      <header className="ps-masthead">
-        <StudioBrand />
-        <span className="ps-archive-note">界面设计与提示词</span>
-      </header>
+      <IndexHeader />
       <main>
         <div className="ps-archive-heading">
           <h1>项目档案</h1>
