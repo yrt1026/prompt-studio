@@ -46,6 +46,21 @@ button, input, textarea, select { font: inherit; color: inherit; }
 
 .ps-brand { gap: 11px; font-size: 19px; font-weight: 750; letter-spacing: -.055em; }
 .ps-brand > span > span { color: #65665e; font-weight: 450; }
+.ps-back {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  text-decoration: none;
+}
+.ps-back > span:last-child {
+  margin-left: 18px;
+  padding-left: 18px;
+  border-left: 1px solid var(--ps-rule);
+  color: var(--ps-muted);
+  font-size: 14px;
+}
+.ps-back:hover > span:last-child { color: var(--ps-accent-ink); }
 .ps-mark {
   display: flex;
   align-items: center;
@@ -97,6 +112,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .ps-title p { margin: 0; color: var(--ps-muted); font-size: clamp(14px, 1.12vw, 17px); line-height: 1.65; }
 
 /* Keep view changes independent from the embedded site's controls. */
+.ps-loading { margin: 0; padding: var(--ps-gutter); color: var(--ps-muted); }
 .ps-site { --ps-dock-button: 44px; min-height: 100vh; min-height: 100dvh; }
 .ps-site:has(.ps-dock-mini) { --ps-float-bottom: calc(8px + env(safe-area-inset-bottom)); }
 /* Reserve the dock, its borders and a small gap inside the themed page. */
@@ -151,7 +167,46 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .ps-dock-note[role='status'] { animation: ps-dismiss .2s 4s forwards; }
 @keyframes ps-dismiss { to { opacity: 0; visibility: hidden; } }
 
-/* The two workbench panes scroll independently; the map and public site do not. */
+/* ATLAS has live controls throughout the page. Give the dock its own row, not an overlay. */
+.ps-atlas-preview {
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  height: 100vh;
+  height: 100dvh;
+  background: #172123;
+  color: #c9d7d6;
+  color-scheme: dark;
+}
+.ps-atlas-preview:has([data-theme='precision']) { background: #fff; color: #324961; color-scheme: light; }
+.ps-atlas-preview:has([data-theme='editorial']) { background: #efe8d8; color: #51463a; color-scheme: light; }
+.ps-atlas-preview > .ps-atlas-scroll { overflow: auto; container-type: size; }
+/* Size the sticky rail to the scrollport, including when the safe area changes. */
+.ps-atlas-scroll .atlas-dashboard[data-interactive='true'] .at-frame { min-height: 100cqh; }
+.ps-atlas-scroll .atlas-dashboard[data-interactive='true'] .at-nav { max-height: 100cqh; }
+.ps-atlas-scroll .atlas-dashboard[data-interactive='true'] .at-content { padding-bottom: var(--at-pad); }
+.ps-atlas-preview > .ps-dock {
+  grid-row: 2;
+  position: static;
+  justify-content: center;
+  padding: 0 max(6px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(6px, env(safe-area-inset-left));
+  color: inherit;
+  background: inherit;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-radius: 0;
+  box-shadow: none;
+  opacity: 1;
+  font-size: 13px;
+}
+.ps-atlas-preview .ps-dock :is(a, button):hover { background: color-mix(in srgb, currentColor 9%, transparent); }
+.ps-atlas-preview .ps-dock :focus-visible { outline-color: currentColor; }
+.ps-atlas-preview > .ps-dock-mini { justify-content: flex-end; }
+.ps-atlas-preview .ps-dock-note { position: static; order: -1; transform: none; background: none; padding: 0 6px; }
+@media (min-width: 980px) and (not (pointer: coarse)) {
+  .ps-atlas-preview { --ps-dock-button: 34px; }
+}
+
+/* The two workbench panes scroll independently. */
 .ps-studio {
   --ps-header: 60px;
   --ps-inset: clamp(18px, 1.8vw, 30px);
@@ -335,13 +390,16 @@ button, input, textarea, select { font: inherit; color: inherit; }
   .ps-dock a, .ps-dock:not(.ps-dock-mini) button { padding-inline: 10px; }
   .ps-inspector textarea, .ps-inspector select, .ps-color input[type='text'] { font-size: 16px; }
 }
+@media (max-width: 500px) {
+  .ps-back .ps-brand > span + span { display: none; }
+  .ps-back > span:last-child { border: 0; padding: 0; margin-left: 9px; }
+}
 @media (max-width: 380px) {
   /* Keep both prompt actions beside the floating link on narrow phones. */
   .ps-map > .ps-studio-link { padding-inline: 10px; }
   .ps-map > .ps-studio-link svg, .ps-map .prompt-plate__tools button + button svg { display: none; }
   .ps-map .prompt-plate__tools { padding-inline-end: 76px; column-gap: 10px; }
   .ps-map .prompt-plate__tools button { gap: 3px; }
-  .ps-studio .ps-brand > span + span { display: none; }
   .ps-views { gap: 12px; }
   .ps-control:has(.ps-options) { align-items: stretch; flex-direction: column; gap: 4px; }
   .ps-options { width: 100%; }
