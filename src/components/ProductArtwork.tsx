@@ -160,8 +160,18 @@ function Earbuds({ color }: { color: string }) {
   )
 }
 
-export default function ProductArtwork({ presetId, interactive }: { presetId: PresetId; interactive: boolean }) {
-  const [finish, setFinish] = useState(presetId)
+export interface ArtworkOptions {
+  presetId: PresetId
+  finish?: PresetId
+  onFinishChange?: (finish: PresetId) => void
+}
+
+export default function ProductArtwork({
+  presetId, finish: selected = presetId, onFinishChange, interactive,
+}: ArtworkOptions & { interactive: boolean }) {
+  const [localFinish, setLocalFinish] = useState(selected)
+  const finish = onFinishChange || !interactive ? selected : localFinish
+  const setFinish = onFinishChange ?? setLocalFinish
   return (
     <div className="product-finish" data-finish={finish}>
       <Earbuds color={finishes[finish]} />
