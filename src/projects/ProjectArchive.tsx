@@ -1,0 +1,54 @@
+import { lazy, Suspense } from 'react'
+import { ArrowUpRight } from 'lucide-react'
+import StudioBrand from '../components/StudioBrand'
+import ProductArtwork from '../components/ProductArtwork'
+import { atlas, projects } from './routes'
+import './archive.css'
+
+const AtlasCover = lazy(() => import('./AtlasCover'))
+
+export default function ProjectArchive() {
+  return (
+    <div className="ps-archive">
+      <header className="ps-masthead">
+        <StudioBrand />
+        <span className="ps-archive-note">界面设计与提示词</span>
+      </header>
+      <main>
+        <div className="ps-archive-heading">
+          <h1>项目档案</h1>
+          <span lang="en">Project Index</span>
+        </div>
+        <div className="ps-shelf">
+          {projects.map(project => (
+            <article className="ps-entry" data-featured={project === atlas} key={project.number} aria-labelledby={`project-${project.number}`}>
+              <div className="ps-cover" inert aria-hidden="true">
+                {project === atlas ? (
+                  <Suspense fallback={null}><AtlasCover /></Suspense>
+                ) : (
+                  <div className="ps-earbuds forma">
+                    <ProductArtwork presetId="editorial" interactive={false} />
+                  </div>
+                )}
+              </div>
+              <div className="ps-caption">
+                <div className="ps-caption-title">
+                  <span className="ps-serial">{project.number}</span>
+                  <h2 id={`project-${project.number}`} lang="en">{project.name}</h2>
+                  <span className="ps-category">{project.category}</span>
+                </div>
+                <nav className="ps-actions" aria-label={project.name}>
+                  <a className="ps-open" href={project.links.preview}>
+                    成品预览 <ArrowUpRight size={19} aria-hidden="true" />
+                  </a>
+                  <a href={project.links.map}>爆炸图</a>
+                  <a href={project.links.studio}>工作台</a>
+                </nav>
+              </div>
+            </article>
+          ))}
+        </div>
+      </main>
+    </div>
+  )
+}

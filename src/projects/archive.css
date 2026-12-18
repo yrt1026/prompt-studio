@@ -1,0 +1,153 @@
+.ps-archive {
+  width: min(1540px, 100% - 2 * var(--ps-gutter));
+  margin: auto;
+  padding-bottom: calc(52px + env(safe-area-inset-bottom));
+  font-family: 'Manrope Variable', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif;
+}
+.ps-archive .ps-masthead { height: clamp(64px, 5.45vw, 86px); }
+.ps-archive .ps-brand { font-size: 21px; }
+.ps-archive-note { font-size: 14px; letter-spacing: .08em; color: var(--ps-muted); }
+.ps-archive-heading, .ps-caption, .ps-caption-title, .ps-actions, .ps-actions a {
+  display: flex;
+  align-items: center;
+}
+.ps-archive-heading {
+  gap: 20px;
+  align-items: baseline;
+  padding-block: clamp(26px, 2.9vw, 52px) clamp(20px, 2vw, 36px);
+}
+.ps-archive-heading h1 {
+  margin: 0;
+  font: 650 clamp(31px, 2.85vw, 46px)/1.2 var(--ps-serif);
+  letter-spacing: .03em;
+}
+.ps-archive-heading > span {
+  color: var(--ps-accent-ink);
+  font: 420 clamp(19px, 1.65vw, 27px)/1 'Newsreader Variable', serif;
+  letter-spacing: -.035em;
+}
+
+/* The two plates share a baseline; the wide print runs deeper than the portrait. */
+.ps-shelf {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+  gap: clamp(24px, 2.4vw, 46px);
+}
+.ps-entry {
+  container: entry / inline-size;
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-width: 0;
+}
+.ps-cover {
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #e5bca4;
+  pointer-events: none;
+  user-select: none;
+}
+.ps-entry[data-featured='true'] .ps-cover {
+  min-height: 60cqw;
+  background: linear-gradient(118deg, #4b645d, #223e37 56%, #36554d);
+}
+.ps-contours {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: #d9ffef;
+  opacity: .23;
+}
+/* Keep desktop layout and a little overscan on the lower edge of the print. */
+.ps-print {
+  position: absolute;
+  top: 5cqw;
+  left: 5cqw;
+  width: 1312px;
+  transform: scale(tan(atan2(90cqw, 1312px)));
+  transform-origin: left top;
+  box-shadow: 0 26px 74px #00120da8, 0 0 0 2px #d8f5e648;
+  border-radius: 20px;
+  overflow: hidden;
+}
+.ps-earbuds.forma, .ps-earbuds .product-finish { position: absolute; inset: 0; }
+.ps-earbuds.forma .earbud-render {
+  width: 100%;
+  height: 100%;
+  transform: scale(1.23);
+}
+.ps-earbuds.forma .art-caption { display: none; }
+
+.ps-caption {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: clamp(18px, 1.65vw, 28px);
+}
+.ps-caption-title { gap: clamp(10px, 2.1cqw, 18px); }
+.ps-serial {
+  color: var(--ps-accent-ink);
+  font: 500 14px/1 var(--ps-mono);
+  border: 1px solid;
+  border-radius: 50%;
+  padding: 7px 6px;
+}
+.ps-caption-title h2 {
+  margin: 0;
+  font-size: clamp(22px, 5.3cqw, 32px);
+  line-height: 1.22;
+  letter-spacing: -.04em;
+  font-weight: 720;
+}
+.ps-category { font-size: clamp(14px, 2.3cqw, 16px); color: var(--ps-muted); }
+.ps-actions { gap: clamp(24px, 4cqw, 36px); }
+.ps-actions a {
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--ps-ink);
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+.ps-actions a:not(.ps-open) { position: relative; z-index: 2; }
+.ps-actions a:not(.ps-open):hover { color: var(--ps-accent-ink); text-decoration: underline; text-underline-offset: 5px; }
+.ps-actions .ps-open {
+  gap: 12px;
+  padding-inline: 18px 14px;
+  border-radius: 5px;
+  border: 1px solid #87887e;
+}
+.ps-entry[data-featured='true'] .ps-open { background: var(--ps-ink); border-color: var(--ps-ink); color: white; }
+.ps-archive .ps-actions .ps-open:is(:hover, :focus-visible) { color: white; background: var(--ps-accent-ink); border-color: var(--ps-accent-ink); }
+/* Make each plate a single native preview link, not an extra keyboard stop. */
+.ps-open::before { content: ''; position: absolute; inset: 0; z-index: 1; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .ps-print, .ps-earbuds .earbud-render, .ps-open svg { transition: translate .35s cubic-bezier(.2,.62,.28,1); }
+  .ps-entry:has(.ps-open:hover) :is(.ps-print, .earbud-render) { translate: 0 -5px; }
+  .ps-open:hover svg { translate: 2px -2px; }
+}
+@media (max-width: 900px) {
+  .ps-shelf { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .ps-entry[data-featured='false'] .ps-cover { min-height: min(82cqw, 420px); }
+}
+@media (max-width: 600px) {
+  .ps-archive .ps-masthead { height: 58px; }
+  .ps-archive .ps-brand { font-size: 18px; }
+  .ps-archive-note { font-size: 13px; letter-spacing: 0; }
+  .ps-archive-heading { gap: 13px; }
+  .ps-shelf { gap: 32px; }
+  .ps-entry[data-featured='true'] .ps-cover { min-height: 78cqw; }
+  .ps-print { transform: scale(tan(atan2(128cqw, 1312px))); top: 7cqw; left: 6cqw; }
+}
+@container entry (width < 360px) {
+  .ps-serial { padding: 6px 5px; font-size: 13px; }
+  .ps-caption-title h2 { font-size: 20px; }
+  .ps-actions { gap: 20px; }
+}
+@container entry (width < 300px) {
+  .ps-caption-title { gap: 8px; }
+  .ps-caption-title h2 { font-size: 18px; }
+}

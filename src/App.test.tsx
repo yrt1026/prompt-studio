@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 
@@ -25,24 +25,75 @@ function goTo(hash: string) {
 }
 
 describe('Prompt Studio views', () => {
-  it('opens the teaching plate by default, with hash links to the other views', () => {
+  it('opens the project archive without writing FORMA settings and links directly to both projects', async () => {
+    const { container } = render(<App />)
+    expect(location.hash).toBe('#projects')
+    expect(screen.getByRole('heading', { name: '项目档案' })).toBeVisible()
+    const projects = screen.getAllByRole('article')
+    expect(projects).toHaveLength(2)
+    for (const [index, name, prefix] of [[0, 'ATLAS', '#atlas/'], [1, 'FORMA', '#']] as const) {
+      const entry = within(projects[index])
+      expect(entry.getByRole('heading')).toHaveTextContent(name)
+      expect(entry.getByRole('link', { name: '成品预览' })).toHaveAttribute('href', `${prefix}preview`)
+      expect(entry.getByRole('link', { name: '爆炸图' })).toHaveAttribute('href', `${prefix}map`)
+      expect(entry.getByRole('link', { name: '工作台' })).toHaveAttribute('href', `${prefix}studio`)
+    }
+    await waitFor(() => expect(container.querySelector('[inert] .atlas-dashboard')).toBeInTheDocument(), { timeout: 3000 })
+    expect(screen.getAllByRole('link')).toHaveLength(6)
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+    expect(localStorage.getItem(storageKey)).toBeNull()
+  })
+
+  it('keeps the FORMA teaching plate at #map and returns to the archive for unknown links', () => {
     const fetchSpy = vi.fn()
     vi.stubGlobal('fetch', fetchSpy)
+    goTo('#map')
     render(<App />)
     expect(location.hash).toBe('#map')
     expect(screen.getByRole('heading', { name: '提示词爆炸图' })).toBeVisible()
     expect(screen.getByRole('link', { name: '工作台' })).toHaveAttribute('href', '#studio')
     expect(screen.getByRole('link', { name: '完整预览' })).toHaveAttribute('href', '#preview')
+    expect(screen.getByRole('link', { name: '返回项目档案' })).toHaveAttribute('href', '#projects')
     expect(screen.queryByLabelText('元素检查器')).not.toBeInTheDocument()
     expect(screen.queryByText('运行历史')).not.toBeInTheDocument()
 
-    goTo('#missing')
-    expect(location.hash).toBe('#map')
-    expect(screen.getByRole('heading', { name: '提示词爆炸图' })).toBeVisible()
+    for (const hash of ['#missing', '#atlas/missing', '#studio/more']) {
+      goTo(hash)
+      expect(location.hash).toBe('#projects')
+      expect(screen.getByRole('heading', { name: '项目档案' })).toBeVisible()
+    }
     expect(fetchSpy).not.toHaveBeenCalled()
   })
 
+  it('routes the ATLAS preview dock back to its own tools without touching FORMA edits', async () => {
+    goTo('#studio')
+    const { container } = render(<App />)
+    expect(screen.getByRole('link', { name: '返回项目档案' })).toHaveAttribute('href', '#projects')
+    fireEvent.change(screen.getByRole('slider', { name: '标题字号' }), { target: { value: '64' } })
+    const saved = localStorage.getItem(storageKey)
+    goTo('#projects')
+    goTo('#atlas/preview')
+    const dock = screen.getByRole('navigation', { name: '切换视图' })
+    expect(within(dock).getByRole('link', { name: '返回爆炸图' })).toHaveAttribute('href', '#atlas/map')
+    expect(within(dock).getByRole('link', { name: '工作台' })).toHaveAttribute('href', '#atlas/studio')
+    await waitFor(() => expect(container.querySelector('.ps-site .atlas-dashboard')).toHaveTextContent('经营概览'), { timeout: 3000 })
+    expect(container.querySelectorAll('.ps-site .ps-dock')).toHaveLength(1)
+    expect(container.querySelector('.ps-atlas-preview > .ps-dock')).toBe(dock)
+    expect(container.querySelector('.ps-atlas-preview > .ps-atlas-scroll > .atlas-dashboard')).toBeInTheDocument()
+    for (const [view, title] of [['map', '爆炸图'], ['studio', '工作台']]) {
+      goTo(`#atlas/${view}`)
+      expect(document.title).toContain(title)
+      expect(dock).not.toBeInTheDocument()
+      await waitFor(() => expect(container.querySelector('a[href="#projects"]')).toBeInTheDocument())
+      expect(container.querySelector('a[href="#atlas/preview"]')).toBeInTheDocument()
+    }
+    expect(localStorage.getItem(storageKey)).toBe(saved)
+    goTo('#studio')
+    expect(screen.getByRole('slider', { name: '标题字号' })).toHaveValue('64')
+  })
+
   it('uses the same six numbered elements on the map and in the inspector', () => {
+    goTo('#map')
     render(<App />)
     const labels = screen.getAllByRole('button', { name: /^选择.+提示词$/ })
     const references = labels.map((label) => label.textContent)
@@ -194,16 +245,61 @@ describe('Prompt Studio views', () => {
     render(<App />)
     fireEvent.click(screen.getByRole('button', { name: /温暖编辑/ }))
     expect(screen.getByText(/无法保存/)).toBeVisible()
+    goTo('#projects')
+    goTo('#studio')
+    expect(blocked.mock.calls.flat()).not.toContain('prompt-studio:atlas:v1')
     expect(screen.getByTestId('preview-page-current')).toHaveAttribute('data-preset', 'editorial')
   })
 
-  it('keeps the site visible and the switcher dismissible if fullscreen is unavailable or denied', async () => {
-    goTo('#preview')
+  it('retains unsaved project edits and snapshots only for this App when storage is blocked', async () => {
+    const blocked = vi.fn(() => { throw new DOMException('Access denied', 'SecurityError') })
+    vi.stubGlobal('localStorage', { getItem: blocked, setItem: blocked })
+    goTo('#projects')
+    const { unmount } = render(<App />)
+    expect(blocked).not.toHaveBeenCalled()
+    goTo('#atlas/studio')
+    const target = await screen.findByLabelText('当前元素', {}, { timeout: 3000 })
+    fireEvent.change(target, { target: { value: 'curve' } })
+    fireEvent.change(screen.getByLabelText('曲线线宽'), { target: { value: '5' } })
+    fireEvent.click(screen.getByRole('button', { name: '快照' }))
+    fireEvent.change(screen.getByLabelText('快照名称'), { target: { value: '加粗版' } })
+    fireEvent.click(screen.getByRole('button', { name: '保存快照' }))
+    fireEvent.click(screen.getByRole('button', { name: '关闭' }))
+    expect(blocked.mock.calls.flat()).not.toContain(storageKey)
+
+    goTo('#projects')
+    expect(target).not.toBeInTheDocument()
+    expect(fireEvent.keyDown(window, { ctrlKey: true, key: 'z' })).toBe(true)
+    goTo('#studio')
+    const title = screen.getByRole('slider', { name: '标题字号' })
+    fireEvent.change(title, { target: { value: '64' } })
+    goTo('#atlas/studio')
+    expect(title).not.toBeInTheDocument()
+    expect(await screen.findByLabelText('当前元素')).toHaveValue('curve')
+    expect(screen.getByLabelText('曲线线宽')).toHaveValue('5')
+    fireEvent.click(screen.getByRole('button', { name: '快照' }))
+    expect(screen.getByRole('button', { name: '恢复：加粗版' })).toBeVisible()
+    goTo('#projects')
+    goTo('#studio')
+    expect(screen.getByRole('slider', { name: '标题字号' })).toHaveValue('64')
+
+    unmount()
     render(<App />)
+    expect(screen.getByRole('slider', { name: '标题字号' })).toHaveValue('56')
+    goTo('#atlas/studio')
+    expect(await screen.findByLabelText('当前元素')).toHaveValue('trend')
+    fireEvent.click(screen.getByRole('button', { name: '快照' }))
+    expect(screen.queryByRole('button', { name: '恢复：加粗版' })).not.toBeInTheDocument()
+  })
+
+  it.each(['#preview', '#atlas/preview'])('keeps %s usable if fullscreen is unavailable or denied', async hash => {
+    goTo(hash)
+    const { container } = render(<App />)
     fireEvent.click(screen.getByRole('button', { name: '全屏' }))
     expect(await screen.findByText(/已切换为专注预览/)).toBeVisible()
     expect(screen.queryByRole('link', { name: '工作台' })).not.toBeInTheDocument()
-    expect(screen.getByTestId('preview-page-current')).toBeVisible()
+    if (hash === '#preview') expect(screen.getByTestId('preview-page-current')).toBeVisible()
+    else await waitFor(() => expect(container.querySelector('.ps-site .atlas-dashboard')).toBeVisible(), { timeout: 3000 })
     fireEvent.keyDown(window, { key: 'Escape' })
     expect(screen.getByRole('link', { name: '工作台' })).toBeVisible()
 
@@ -216,8 +312,8 @@ describe('Prompt Studio views', () => {
     expect(screen.getByRole('link', { name: '工作台' })).toBeVisible()
   })
 
-  it('uses native fullscreen from the preview and tracks browser exit and navigation', async () => {
-    goTo('#preview')
+  it.each(['#preview', '#atlas/preview'])('uses native fullscreen on %s and tracks browser exit and navigation', async hash => {
+    goTo(hash)
     const setFullscreen = (node: Element | null) => {
       Object.assign(document, { fullscreenElement: node })
       document.dispatchEvent(new Event('fullscreenchange'))
