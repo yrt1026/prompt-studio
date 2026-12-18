@@ -4,12 +4,22 @@ export type Density = 'compact' | 'comfortable' | 'airy'
 export type ShadowLevel = 'none' | 'soft' | 'deep'
 export type DeviceFrame = 'iphone' | 'pixel' | 'browser' | 'none'
 export type HeroAlignment = 'left' | 'center' | 'right'
-export type PreviewElementId = 'hero' | 'visual' | 'content' | 'details'
-export type PromptBlockId = 'layout' | 'visual' | 'content' | 'details'
+export type PromptBlockId = 'layout' | 'content' | 'description' | 'visual' | 'action' | 'details'
+
+// Number the left margin, then the right, independently of the assembled prompt.
+const mapOrder = ['content', 'description', 'action', 'hero', 'visual', 'details'] as const
+export type PreviewElementId = typeof mapOrder[number]
+export const MAP_ELEMENTS = mapOrder.map((elementId, index) => ({
+  elementId,
+  serial: String(index + 1).padStart(2, '0'),
+  margin: index < 3 ? 'left' : 'right',
+}))
 
 export interface StudioConfig {
   primaryColor: string
   typography: TypographyPosture
+  titleSize: number
+  bodySize: number
   density: Density
   cornerRadius: number
   shadow: ShadowLevel
@@ -34,6 +44,7 @@ export interface PromptBlock {
   title: string
   kicker: string
   elementId: PreviewElementId
+  effect: string
   text: string
 }
 
@@ -76,11 +87,23 @@ export const STYLE_PRESETS: Record<PresetId, StylePreset> = {
 export const DEFAULT_CONFIG: StudioConfig = {
   primaryColor: STYLE_PRESETS.neutral.primaryColor,
   typography: STYLE_PRESETS.neutral.typography,
+  titleSize: 56,
+  bodySize: 18,
   density: STYLE_PRESETS.neutral.density,
   cornerRadius: STYLE_PRESETS.neutral.cornerRadius,
   shadow: STYLE_PRESETS.neutral.shadow,
   deviceFrame: 'browser',
   heroAlignment: 'left',
+}
+
+export const RANGES = {
+  titleSize: { min: 36, max: 72, step: 1 },
+  bodySize: { min: 14, max: 22, step: 1 },
+  cornerRadius: { min: 0, max: 28, step: 2 },
+}
+
+export function isHexColor(value: unknown): value is string {
+  return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value)
 }
 
 const alignmentLabels: Record<HeroAlignment, string> = {
@@ -102,9 +125,9 @@ const densityLabels: Record<Density, string> = {
 }
 
 const shadowLabels: Record<ShadowLevel, string> = {
-  none: '不使用阴影',
-  soft: '柔和阴影',
-  deep: '清晰深阴影',
+  none: '不加阴影',
+  soft: '添加柔和阴影',
+  deep: '添加清晰的深阴影',
 }
 
 export function applyStylePreset(config: StudioConfig, presetId: PresetId): StudioConfig {
@@ -119,45 +142,88 @@ export function applyStylePreset(config: StudioConfig, presetId: PresetId): Stud
   }
 }
 
-export function generatePromptBlocks(config: StudioConfig, presetId: PresetId): PromptBlock[] {
+export const PROMPT_COPY: Record<PromptBlockId, string> = {
+  layout: '首屏并排放置文案与产品图，窄屏改为上下排列。',
+  content: '标题用「让每一程，都有自己的节奏。」',
+  description: '用短句描述通勤与专注时的轻巧佩戴和自在聆听。',
+  visual: '展示一对无线耳机与充电盒。',
+  action: '主按钮配右箭头。',
+  details: '依次介绍轻巧贴合、主动聆听、随身收纳。',
+}
+
+export type ManualEdits = Partial<Record<PromptBlockId, string>>
+export const MAX_COPY_LENGTH = 64
+
+export function generatePromptBlocks(config: StudioConfig, presetId: PresetId, edits: ManualEdits = {}): PromptBlock[] {
   const preset = STYLE_PRESETS[presetId]
-  return [
+  const density = densityLabels[config.density]
+  const blocks: PromptBlock[] = [
     {
       id: 'layout',
       title: '版式结构',
       kicker: 'LAYOUT',
       elementId: 'hero',
-      text: `保持共享的商品展示版式：顶部品牌栏、左侧文案与行动按钮、右侧产品视觉；主视觉${alignmentLabels[config.heroAlignment]}。`,
-    },
-    {
-      id: 'visual',
-      title: '视觉风格',
-      kicker: 'STYLE',
-      elementId: 'visual',
-      text: `应用「${preset.name} / ${preset.englishName}」预设，主色 ${config.primaryColor}，字体姿态为${typographyLabels[config.typography]}，留白节奏为${densityLabels[config.density]}。`,
+      effect: '首屏文案对齐与留白',
+      text: `文案${alignmentLabels[config.heroAlignment]}，留白${density}。`,
     },
     {
       id: 'content',
-      title: '产品内容',
-      kicker: 'CONTENT',
+      title: '主标题',
+      kicker: 'HEADLINE',
       elementId: 'content',
-      text: '展示轻量无线耳机「静听一号」，标题为「让每一程，都有自己的节奏。」；副文案：为日常通勤与专注时刻设计。',
+      effect: '标题字形与字号',
+      text: `采用${typographyLabels[config.typography]}，字号 ${config.titleSize}px。`,
+    },
+    {
+      id: 'description',
+      title: '正文',
+      kicker: 'BODY',
+      elementId: 'description',
+      effect: '标题下方的说明文字',
+      text: `正文字号 ${config.bodySize}px。`,
+    },
+    {
+      id: 'visual',
+      title: '产品视觉',
+      kicker: 'VISUAL',
+      elementId: 'visual',
+      effect: '产品图的色调、圆角与投影',
+      text: `采用「${preset.name}」风格，产品图圆角 ${config.cornerRadius}px，${shadowLabels[config.shadow]}。`,
+    },
+    {
+      id: 'action',
+      title: '行动按钮',
+      kicker: 'ACTION',
+      elementId: 'action',
+      effect: '标题、按钮与卖点图标的配色',
+      text: `标题后半句、按钮底色和卖点图标用主色 ${config.primaryColor}，按钮圆角 ${config.cornerRadius}px。`,
     },
     {
       id: 'details',
-      title: '组件细节',
+      title: '卖点区',
       kicker: 'DETAILS',
       elementId: 'details',
-      text: `信息密度${densityLabels[config.density]}；组件圆角 ${config.cornerRadius}px；采用${shadowLabels[config.shadow]}；主按钮使用主色填充。`,
+      effect: '卖点区的上下留白',
+      text: `卖点区上下留白保持${density}。`,
     },
   ]
+  // Edits only replace the prose. Never freeze the generated settings inside a saved edit.
+  return blocks.map((block) => {
+    const original = PROMPT_COPY[block.id]
+    const copy = edits[block.id]?.trim() || original
+    const separator = /[。！？.!?」]$/.test(copy) ? '' : '。'
+    return {
+      ...block,
+      effect: copy === original ? block.effect : `${block.effect} · 仅改提示词`,
+      text: `${copy}${separator}${block.text}`,
+    }
+  })
 }
 
 export function assemblePrompt(blocks: PromptBlock[]): string {
   const sections = blocks.map((block) => `【${block.title}】\n${block.text}`)
   return [
-    '你是 niuma-1，请生成一个可直接预览的单页商品展示页面。',
-    '页面版式与视觉风格相互独立；遵循下列已拆分并可人工修正的指令。',
+    '为 FORMA AUDIO 无线耳机「静听一号」设计响应式商品页。以下字号以桌面端为准，小屏按比例缩放。',
     ...sections,
   ].join('\n\n')
 }

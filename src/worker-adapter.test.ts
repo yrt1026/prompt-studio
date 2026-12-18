@@ -17,8 +17,13 @@ describe('worker adapters', () => {
     const run = await new LocalDemoAdapter().run(input)
     expect(run.mode).toBe('local-demo')
     expect(run.prompt).toBe(input.prompt)
-    expect(run.elements.length).toBeGreaterThan(0)
-    expect(run.promptBlockMapping.layout).toContain('hero')
+    expect(run.elements.map(({ id, label }) => [id, label])).toEqual(
+      input.promptBlocks.map(({ elementId, title }) => [elementId, title]),
+    )
+    expect(run.promptBlockMapping).toEqual({
+      layout: ['hero'], content: ['content'], description: ['description'],
+      visual: ['visual'], action: ['action'], details: ['details'],
+    })
   })
 
   it('normalizes a niuma worker response into a Studio run', async () => {

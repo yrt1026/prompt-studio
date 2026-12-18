@@ -1,89 +1,56 @@
 # Prompt Studio
 
-面向内部视觉生成流程的 Prompt Studio 原型。将页面版式、视觉风格和商品内容拆成可单独调整的指令块，实时查看共享商品展示页的变化。默认使用本地演示适配器；配置 worker 地址后可通过统一接口调用真实 niuma-1。
+以 FORMA AUDIO「静听一号」为例，查看六段中文提示词分别作用于商品页的哪些部分。三个视图共享同一份本地配置和同一个商品页组件。无需登录、后端或模型密钥。
 
 ## 快速开始
 
 需要 Node.js 20.19+ 或 22.12+。
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-Vite 会输出本地地址（默认 `http://localhost:5173`）。验证项目：
+打开 Vite 输出的地址（通常为 `http://localhost:5173`）。使用同一地址的不同片段切换视图，浏览器的后退、前进和刷新都可用。
+
+| 入口 | 用法 |
+| --- | --- |
+| `#map` 提示词爆炸图 | 默认视图。点选标注或页面元素查看对应关系，展开并复制完整提示词。点击悬浮的「工作台」继续调整。 |
+| `#preview` 完整预览 | 直接操作响应式商品页，不会选中编辑目标。悬浮栏可返回爆炸图、进入工作台或请求全屏。按 Esc 或点击退出图标恢复。浏览器不支持或拒绝全屏时，仅收起切换栏，进入专注预览。 |
+| `#studio` 工作台 | 点选商品页或从「当前元素」选择目标，查看对应的实时提示词。调节参数、修正文案，或开启「对比样式」对照同一设备下的中性基线。底部「恢复默认」需再次确认。 |
+
+### 参数和提示词
+
+- 中性产品、温暖编辑、暗色技术三个预设只切换配色、字体、密度、圆角和阴影。切换预设保留自定义字号、首屏文案对齐和设备外框。
+- 桌面标题 36–72 px（默认 56），正文 14–22 px（默认 18）；窄屏按可用空间缩放。主色可用拾色器或 `#RRGGBB` 输入，未完成的颜色不会传入页面。iPhone、Pixel、浏览器、无框仅改变工作台的查看方式。
+- 「修正提示词」只替换该段的文字描述，不会反向解析提示词或改变商品页。自动生成的参数部分始终取自当前设置；「还原自动文案」仅清除本段的修正。
+- 当前浏览器在同源 `localStorage` 键 `prompt-studio:settings:v1` 保存版本、预设、参数、所选元素和手动文案，不保存运行日志。无效或不兼容的记录会回退为默认值。禁用存储或写入失败时仍可编辑，刷新后可能丢失更改。不要在提示词里填写密钥或敏感信息。
+
+| 提示词块 | 目标元素 | 对应内容 |
+| --- | --- | --- |
+| `content` | `content` | 01 主标题：文案、字形与字号 |
+| `description` | `description` | 02 正文：说明文字与字号 |
+| `action` | `action` | 03 行动按钮：标题强调色、按钮底色与圆角、卖点图标配色 |
+| `layout` | `hero` | 04 版式结构：首屏对齐与留白 |
+| `visual` | `visual` | 05 产品视觉：耳机、充电盒、预设、产品图圆角与投影 |
+| `details` | `details` | 06 卖点区：三项卖点与上下留白 |
+
+## 验证
 
 ```bash
-npm test        # Vitest + React Testing Library
-npm run build   # TypeScript 检查和 Vite 生产构建
+npm test
+npx tsc -b
+# 单独检查生产打包，避免覆盖已有 dist/ 部署：
+npx vite build --outDir "$(mktemp -d)"
 ```
 
-## 演示内容
+建议在桌面和手机宽度各完成一次：在爆炸图选中主标题 → 进入工作台改变字号 → 修正该段提示词 → 查看完整预览并退出全屏 → 回到爆炸图查看完整提示词 → 刷新后确认设置仍在。使用 Tab 可聚焦交互元素，方向键调整滑块。
 
-- **指令拆解**：版式、风格、商品内容和组件细节四个自动生成的提示词块；点选提示词可定位预览元素，编辑后可保留人工修正或还原自动文案。
-- **共享页面版式**：三种视觉预设（中性产品、温暖编辑、暗色技术）都渲染同一个商品展示结构，风格预设只应用视觉 token；设备外框与主视觉对齐是独立版式参数。
-- **可调参数**：主色、字体姿态、信息密度、圆角、阴影、iPhone / Pixel / 浏览器 / 无框预览，以及主视觉左 / 中 / 右对齐。
-- **对比模式**：并排显示中性基线与当前配置。
-- **运行历史**：初始固定样例及每次运行都显示 `niuma-1`、适配器模式和对应运行时的完整组装提示词。真实 worker 返回的页面资产、元数据、元素清单与提示词块映射也会保留在运行记录中。
+## 代码与边界
 
-## 架构
+- `src/App.tsx` 负责 hash 视图、选择状态和共享预览；`src/components/PreviewDock.tsx` 负责预览切换与全屏。
+- `src/components/PromptPanel.tsx` 负责爆炸图和完整提示词；`ProductPreview.tsx` 渲染商品页；`InspectorPanel.tsx` 负责参数及逐段修正。全局与工作台样式在 `src/styles.css`，爆炸图和商品页各自加载组件样式。
+- `src/prompt-engine.ts` 生成六个稳定映射的指令块并组装完整提示词；`src/studio-settings.ts` 校验和保存本地设置。
+- `src/worker-adapter.ts` 保留独立测试的 `WorkerAdapter` 边界。当前 UI 不创建适配器、不自动运行、不显示历史，即使设置了 `VITE_NIUMA_WORKER_URL` 也不会触发请求。只有显式调用 `createWorkerAdapter().run(input)` 才会按环境配置选择本地演示或 niuma-1 HTTP 适配器。后者要求响应提供 `runId` 或 `id`，鉴权应在同源服务端代理完成，不要将密钥放到前端。
 
-```text
-src/
-  App.tsx                         页面状态与工作台组合
-  components/
-    PromptPanel.tsx                指令块选择、人工修正
-    ProductPreview.tsx             共享展示版式和本地产品视觉
-    InspectorPanel.tsx              风格预设与参数控件
-  prompt-engine.ts                 配置、风格预设、提示词生成与组装
-  worker-adapter.ts                WorkerAdapter 接口、LocalDemoAdapter 与 NiumaWorkerAdapter
-  styles.css                       工作台、商品页主题和响应式样式
-  *.test.ts(x)                     规则与关键交互测试
-```
-
-`StudioConfig` 包含视觉 token 和版式控制；`applyStylePreset()` 只覆盖主色、字体姿态、密度、圆角和阴影，不改设备外框或主视觉对齐。`generatePromptBlocks()` 从当前配置生成可人工修正的本地确定性分块。页面预览复用同一个结构，通过预设 token 切换主题。
-
-### niuma-1 WorkerAdapter 接入
-
-设置 `VITE_NIUMA_WORKER_URL` 后，Studio 启动时选择 `NiumaWorkerAdapter`；未设置时自动使用 `LocalDemoAdapter`，适合离线开发和回归测试：
-
-```bash
-VITE_NIUMA_WORKER_URL=http://localhost:8787/api/niuma/run npm run dev
-```
-
-适配器向 endpoint POST JSON：`pageType`、`layout`、`style`、`config`、`presetId`、带稳定 `id` 的 `promptBlocks`，以及 UI 展示的完整 `prompt`。worker 响应至少应提供 `runId`（或 `id`）；可选返回 `assets`、`prompt`、`metadata`、`elements`、`promptBlockMapping` 和 `status`。浏览器端不保存模型密钥，请在同源服务端代理中完成鉴权。
-
-网络失败、非 2xx 响应或缺少运行 ID 时，Studio 不会新增伪造记录，而是在运行按钮旁显示错误。真实运行记录中的资产 URL、实际提示词、元数据、页面元素和映射可用于审计；大文件应由 worker 提供外部 URL，不应提交仓库。
-
-
-
-```ts
-interface WorkerAdapter {
-  run(input: {
-    pageType: string
-    layout: string
-    style: PresetId
-    config: StudioConfig
-    presetId: PresetId
-    promptBlocks: PromptBlock[]
-    prompt: string // UI 展示的精确组装提示词
-  }): Promise<WorkerRun>
-}
-```
-
-实现真实适配器时，以可注入的 `WorkerAdapter` 实现替换 `LocalDemoAdapter`，发送配置和最终提示词到已确认的 worker 协议，并映射为 `WorkerRun`（`id`、`model`、`status`、`mode`、`createdAt`、`prompt`、`resultLabel`）。在 worker 协议、鉴权和运行时约束确认前，本原型不发起网络请求，也不伪造模型生成结果。
-
-## 范围说明
-
-这是内部交互原型，不是科学证据平台。当前自动拆分与预览是确定性本地 fixture；商品文案与视觉均为演示样例。运行记录仅在当前页面会话中保留，刷新后恢复固定样例。
-
-## 开发节奏
-
-项目按可理解的功能切片维护，而不是把所有实验性代码堆进一次提交：
-
-- `main` 只接收经过测试和构建验证的变更。
-- 每个阶段保留清晰的 Conventional Commit，并通过 GitHub PR 或对应 issue 记录上下文。
-- 有产品或架构含义的决定记录在 [`docs/decisions/`](docs/decisions/)。
-- 当前仓库处于私有开发阶段；公开前会先补充真实 worker 协议、部署说明和脱敏示例。
-
-CI 会在推送到 `main` 或创建 Pull Request 时运行测试、TypeScript 检查和生产构建。
+架构决定见 [docs/decisions/](docs/decisions/)。商品、文案和预览均为本地演示样例，不代表模型推理结果。
