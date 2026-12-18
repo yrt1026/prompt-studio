@@ -95,11 +95,17 @@ describe('Prompt Studio views', () => {
     expect(history.length).toBe(length)
   })
 
-  it('places VELA 03 first with all three routes while keeping ATLAS and FORMA in the archive', () => {
+  it('leads with MUSE 04 and keeps all three VELA 03 routes, ATLAS and FORMA in the archive', () => {
     render(<App />)
     const projects = screen.getAllByRole('article')
-    expect(projects).toHaveLength(3)
-    const vela = within(projects[0])
+    expect(projects).toHaveLength(4)
+    const muse = within(projects[0])
+    expect(muse.getByRole('heading')).toHaveTextContent('MUSE')
+    expect(muse.getByText('04')).toBeVisible()
+    expect(muse.getByRole('link', { name: /漫游/ })).toHaveAttribute('href', '#muse/walk')
+    expect(muse.getByRole('link', { name: '画墙' })).toHaveAttribute('href', '#muse/wall')
+    expect(muse.getByRole('link', { name: '二选一' })).toHaveAttribute('href', '#muse/pair')
+    const vela = within(projects[1])
     expect(vela.getByRole('heading')).toHaveTextContent('VELA GT')
     expect(vela.getByRole('link', { name: '成品预览' })).toHaveAttribute('href', '#vela/preview')
     expect(vela.getByRole('link', { name: '爆炸图' })).toHaveAttribute('href', '#vela/map')
@@ -114,7 +120,7 @@ describe('Prompt Studio views', () => {
     expect(location.hash).toBe('#projects')
     expect(screen.getByRole('heading', { name: '项目档案' })).toBeVisible()
     const projects = screen.getAllByRole('article')
-    expect(projects).toHaveLength(3)
+    expect(projects).toHaveLength(4)
     for (const [name, prefix] of [['ATLAS', '#atlas/'], ['FORMA AUDIO', '#']] as const) {
       const project = projects.find(article => article.textContent?.includes(name))!
       const entry = within(project)
@@ -127,7 +133,7 @@ describe('Prompt Studio views', () => {
     const index = within(screen.getByRole('navigation', { name: '浏览' }))
     expect(index.getByRole('link', { name: '项目档案' })).toHaveAttribute('aria-current', 'page')
     expect(index.getByRole('link', { name: '参考库' })).toHaveAttribute('href', '#references')
-    expect(screen.getAllByRole('link')).toHaveLength(11)
+    expect(screen.getAllByRole('link')).toHaveLength(14)
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
     expect(localStorage.getItem(storageKey)).toBeNull()
   })

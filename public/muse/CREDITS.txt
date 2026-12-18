@@ -1,0 +1,29 @@
+MUSE · 作品与图像来源
+
+纽约大都会艺术博物馆（The Metropolitan Museum of Art）开放获取馆藏。
+馆方 API 中以下各件均为 isPublicDomain: true；馆方开放图像与基础数据适用 CC0 1.0。[18][29][30]
+使用 primaryImage 原图，经 Pillow 等比缩小并转为 WebP，未裁切。中文译名、导览及部分英文简称为本项目编辑。
+
+cypresses.webp · Vincent van Gogh · Wheat Field with Cypresses (1889) [2]
+pitcher.webp · Johannes Vermeer · Young Woman with a Water Pitcher (ca. 1662) [21]
+wave.webp · Katsushika Hokusai · Under the Wave off Kanagawa (Kanagawa oki nami ura), also known as The Great Wave, from the series Thirty-six Views of Mount Fuji (Fugaku sanjūrokkei) (ca. 1830–32) [22]
+irises.webp · Vincent van Gogh · Irises (1890) [23]
+bubbles.webp · Jean Siméon Chardin · Soap Bubbles (ca. 1733–34) [24]
+venice.webp · Joseph Mallord William Turner · Venice, from the Porch of Madonna della Salute (ca. 1835) [25]
+lavoisier.webp · Jacques Louis David · Antoine Laurent Lavoisier (1743–1794) and Marie Anne Lavoisier (Marie Anne Pierrette Paulze, 1758–1836) (1788) [26]
+bouquet.webp · Vincent van Gogh · Bouquet of Flowers in a Vase (1890) [27]
+straw-hat.webp · Vincent van Gogh · Self-Portrait with a Straw Hat (obverse: The Potato Peeler) (1887) [28]
+
+Sources:
+[2] https://www.metmuseum.org/art/collection/search/436535
+[18] https://metmuseum.github.io
+[21] https://www.metmuseum.org/art/collection/search/437881
+[22] https://www.metmuseum.org/art/collection/search/45434
+[23] https://www.metmuseum.org/art/collection/search/436528
+[24] https://www.metmuseum.org/art/collection/search/435888
+[25] https://www.metmuseum.org/art/collection/search/437853
+[26] https://www.metmuseum.org/art/collection/search/436106
+[27] https://www.metmuseum.org/art/collection/search/436525
+[28] https://www.metmuseum.org/art/collection/search/436532
+[29] https://www.metmuseum.org/about-the-met/policies-and-documents/open-access
+[30] https://creativecommons.org/publicdomain/zero/1.0

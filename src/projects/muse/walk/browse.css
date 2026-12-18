@@ -1,0 +1,441 @@
+/* After hours — one wall, one frame, a low rail for the catalogue. */
+.vesper {
+  --vesper-type: 'Newsreader Variable', 'Songti SC', 'Noto Serif CJK SC', 'STSong', serif;
+  --vesper-paper: #f6efdf;
+  --vesper-brass: #ebcb93;
+  --vesper-dim: #d2ccbf;
+  --vesper-line: rgb(249 238 209 / 36%);
+  --vesper-edge: clamp(28px, 4.6vw, 100px);
+  --vesper-rail: clamp(110px, 15dvh, 164px);
+  --vesper-grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 175 175' xmlns='http://www.w3.org/2000/svg' width='175' height='175'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath d='M0 0H175V175H0Z' filter='url(%23g)' opacity='.65'/%3E%3C/svg%3E");
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: calc(100vh - var(--muse-bar, 58px));
+  height: calc(100dvh - var(--muse-bar, 58px));
+  color-scheme: dark;
+  background: #0d100f;
+  color: var(--vesper-paper);
+  font: 500 15px/1.6 'Manrope Variable', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif;
+}
+
+.vesper :where(h2, h3, p, ol, button) { margin: 0; padding: 0; }
+.vesper button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  appearance: none;
+  border: 0;
+  background: none;
+  border-radius: 0;
+  color: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  letter-spacing: .035em;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color .22s, color .22s, border-color .22s, transform .22s;
+}
+.vesper svg { width: 19px; height: 19px; stroke-width: 1.6; flex-shrink: 0; }
+.vesper :focus-visible { outline: 2px solid var(--vesper-brass); outline-offset: 3px; }
+.vesper button:disabled { opacity: .46; cursor: default; }
+.vesper button:active:not(:disabled, .vesper-piece, .vesper-canvas) { transform: scale(.96); }
+
+.vesper-hall, .vesper-close {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  isolation: isolate;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.vesper-hall {
+  grid-template-columns: minmax(0, 1fr) minmax(0, .96fr) minmax(0, 1fr);
+  grid-template-rows: minmax(220px, 1fr) minmax(var(--vesper-rail), auto);
+  align-items: center;
+  padding-inline: var(--vesper-edge);
+  background: radial-gradient(ellipse 75% 100% at 50% 0%, #494334, transparent 89%), #0b0d0c;
+}
+.vesper-hall[aria-hidden='true'] { visibility: hidden; }
+
+/* A pool of light on a grainy, deep green wall. Lighting never covers the paint. */
+.vesper-wall {
+  position: relative;
+  grid-area: 1 / 1 / 2 / -1;
+  align-self: stretch;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  margin-inline: calc(-1 * var(--vesper-edge));
+  padding: clamp(44px, 8.3dvh, 122px) calc(var(--vesper-edge) + 96px) clamp(48px, 9dvh, 140px);
+  background:
+    linear-gradient(0deg, #080e0e99, transparent 27%),
+    radial-gradient(ellipse 44% 85% at 50% -13%, #edcd9440, transparent 95%),
+    radial-gradient(ellipse 48% 93% at 50% 41%, #636052, #34433b 62%, transparent 100%),
+    radial-gradient(ellipse 63% 146% at 50% 45%, #253a33 20%, #152422 67%, #0b1515);
+  box-shadow: inset 0 -5px 5px -4px #0009, 0 3px 3px #000a;
+  touch-action: pan-y pinch-zoom;
+}
+.vesper-wall::before, .vesper-wall::after {
+  position: absolute;
+  content: '';
+  inset: 0;
+  pointer-events: none;
+}
+.vesper-wall::before {
+  background: var(--vesper-grain);
+  opacity: .21;
+  mix-blend-mode: soft-light;
+}
+.vesper-wall::after {
+  inset: auto 0 0;
+  height: 9px;
+  background: linear-gradient(#0006, #f7ead520 13%, #0a100e80 27%, #03080791 87%, #010302);
+}
+.vesper-field { container-type: size; display: grid; place-items: center; }
+.vesper .vesper-piece {
+  width: min(100cqw, 100cqh * var(--vesper-ratio));
+  aspect-ratio: var(--vesper-ratio);
+  cursor: zoom-in;
+  outline-offset: 19px;
+}
+.vesper-frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  isolation: isolate;
+  background: #231d17;
+  box-shadow: 0 23px 29px 4px #02060691, 0 10px 10px 9px #0507069e, 0 7px 3px 10px #100c09a8;
+  animation: vesper-arrive .54s cubic-bezier(.2,.62,.25,1);
+}
+.vesper-frame::before, .vesper-frame::after {
+  position: absolute;
+  content: '';
+  z-index: -1;
+  pointer-events: none;
+}
+.vesper-frame::before {
+  inset: -12px;
+  background:
+    var(--vesper-grain),
+    linear-gradient(103deg, #2c2014, #896b43 13%, #5b4327 30%, #ab9260 56%, #84683e 69%, #44321f 91%, #7a623f);
+  background-blend-mode: soft-light;
+  border: 1px solid;
+  border-color: #d5b580 #8c6f47 #4f3e28 #987849;
+  box-shadow: inset 0 0 0 1px #281d12, inset 0 0 0 2px #bc985e, inset 0 0 4px 3px #160e07, 0 0 0 1px #2c2116;
+}
+.vesper-frame::after {
+  inset: -6px;
+  background: linear-gradient(100deg, #d7b583, #937145 32%, #cbac70 54%, #f2da9a 73%, #947343);
+  border: 2px solid;
+  border-color: #48321d #a58960 #f1d8a1 #8c6b40;
+  box-shadow: 0 0 0 1px #261b0f, inset 0 0 2px 1px #261b0f;
+}
+.vesper-frame img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  box-shadow: 0 0 0 1px #281e13;
+  object-fit: contain;
+  user-select: none;
+}
+.vesper .vesper-step {
+  grid-row: 1;
+  position: relative;
+  width: 54px;
+  height: 54px;
+  border: 1px solid var(--vesper-line);
+  border-radius: 50%;
+  color: #e9e6d9;
+  background: #f6efdf05;
+}
+.vesper-step svg { width: 24px; height: 24px; stroke-width: 1.3; }
+.vesper-prev { grid-column: 1; justify-self: start; }
+.vesper-next { grid-column: -2; justify-self: end; }
+
+/* Foreshortened wood, fading to black behind the caption. */
+.vesper-hall::before {
+  content: '';
+  grid-area: 2 / 1 / 3 / -1;
+  align-self: stretch;
+  margin-inline: calc(-1 * var(--vesper-edge));
+  pointer-events: none;
+  z-index: -1;
+  background:
+    linear-gradient(to top, #0a0c0b 0%, #0b0e0dc9 56%, #0b0e0d88 88%, #0b0e0d99),
+    repeating-conic-gradient(from 90deg at 50% -100%, transparent 0deg 12deg, #090b09a6 12.15deg, #fff1c718 12.3deg, transparent 12.6deg),
+    repeating-linear-gradient(0deg, #13121140 0 1px, #fde4bb14 2px, transparent 3px 17px),
+    var(--vesper-grain), radial-gradient(ellipse 55% 100% at 50% 0%, #918469, #272720 68%, #101312);
+  background-blend-mode: normal, normal, normal, soft-light, normal;
+}
+.vesper-dial, .vesper-hall > .vesper-actions, .vesper-label {
+  grid-row: 2;
+  padding-block: 20px;
+}
+.vesper-label {
+  grid-column: 2;
+  text-align: center;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.vesper-label h2, .vesper-card h2, .vesper-review h3 {
+  font: 450 clamp(26px, 2.18vw, 38px)/1.32 var(--vesper-type);
+  letter-spacing: .06em;
+}
+.vesper-label p, .vesper-credit, .vesper-review small {
+  margin-top: 9px;
+  color: var(--vesper-dim);
+  font-size: clamp(14px, 1.05vw, 16px);
+  letter-spacing: .055em;
+  font-weight: 450;
+}
+.vesper-label p span, .vesper-credit span { margin-inline: .85em; }
+.vesper-dial {
+  grid-column: 1;
+  display: flex;
+  align-items: center;
+  gap: clamp(6px, 1vw, 20px);
+  font: 400 22px/1 var(--vesper-type);
+  font-variant-numeric: tabular-nums;
+}
+.vesper-dial > span { margin-top: 5px; }
+.vesper-dial > span:last-child { color: #bcb7a9; font-size: 17px; }
+.vesper-stops { display: flex; }
+.vesper-stops button { position: relative; height: 46px; width: clamp(22px, 1.76vw, 29px); }
+.vesper-stops button::before {
+  content: '';
+  width: 1px;
+  height: 11px;
+  background: #e7e2ce91;
+  transition: height .23s, background-color .23s;
+}
+.vesper-stops button[aria-current]::before { height: 25px; width: 2px; background: var(--vesper-paper); }
+.vesper-stops button[data-picked='true']::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--vesper-brass);
+}
+.vesper-stops button span {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  width: max-content;
+  max-width: min(180px, 15vw);
+  padding: 7px 11px;
+  border: 1px solid var(--vesper-line);
+  border-radius: 3px;
+  background: #101412;
+  font: 500 13px/1.5 'Manrope Variable', 'Noto Sans CJK SC', sans-serif;
+  white-space: normal;
+  pointer-events: none;
+  visibility: hidden;
+  z-index: 1;
+}
+.vesper-stops button:focus-visible span { visibility: visible; }
+.vesper-actions { display: flex; align-items: center; gap: clamp(12px, 1.8vw, 28px); }
+.vesper-hall > .vesper-actions { grid-column: 3; justify-self: end; }
+.vesper-actions button, .vesper-tools > button { min-height: 46px; }
+.vesper .vesper-inspect, .vesper .vesper-notes { padding-inline: 6px; }
+.vesper .vesper-pick, .vesper .vesper-go {
+  border-radius: 100px;
+  border: 1px solid transparent;
+  padding-inline: 23px;
+  background: var(--vesper-paper);
+  color: #1a221f;
+  font-weight: 650;
+}
+.vesper .vesper-pick[aria-pressed='true'] {
+  background: #cea46212;
+  color: var(--vesper-brass);
+  border-color: #e7c28e80;
+}
+.vesper-actions:has(.vesper-go) { gap: 14px; }
+.vesper-actions:has(.vesper-go) .vesper-pick { padding-inline: 9px; background: none; border: 0; color: var(--vesper-brass); }
+.vesper .vesper-go { padding-inline: 18px; }
+.vesper-actions [aria-expanded='true'] { color: var(--vesper-brass); }
+.vesper-review {
+  color: var(--vesper-paper);
+  background: #18211e;
+  border: 1px solid var(--vesper-line);
+  width: min(calc(100% - 32px), 420px);
+  padding: 18px 24px 8px;
+  border-radius: 8px;
+  max-height: 85dvh;
+  overflow-y: auto;
+  white-space: normal;
+}
+.vesper-review::backdrop { background: #070c0bba; }
+.vesper-review div, .vesper-review li { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+.vesper-review div { margin-bottom: 14px; }
+.vesper-review button { min-width: 44px; font-size: 14px; color: var(--vesper-dim); }
+.vesper-review h3 { font-size: 22px; }
+.vesper-review li { border-top: 1px solid var(--vesper-line); padding: 16px 0; }
+.vesper-review li span { color: var(--vesper-brass); font: 400 18px var(--vesper-type); }
+.vesper-review li p { flex: 1; font: 500 17px/1.6 var(--vesper-type); overflow-wrap: anywhere; }
+.vesper-review small { display: block; font: 400 13px/1.5 'Noto Sans CJK SC', sans-serif; margin-top: 3px; }
+
+/* Move close to the canvas. The label takes its own space, never covering the image. */
+.vesper-close {
+  background: #0d100f;
+  grid-template: auto minmax(260px, 1fr) / minmax(0, 1fr);
+}
+.vesper-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px clamp(20px, 2.6vw, 58px);
+}
+.vesper-tools > button { min-width: 44px; }
+.vesper-room { display: flex; min-height: 0; padding: 0 clamp(18px, 2.6vw, 58px); gap: 3vw; }
+.vesper-lens {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+}
+.vesper .vesper-canvas {
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+  user-select: none;
+  touch-action: none;
+  cursor: zoom-in;
+  animation: vesper-near .33s ease-out;
+}
+.vesper .vesper-canvas[data-near='true'] { cursor: grab; }
+.vesper .vesper-canvas[data-near='true']:active { cursor: grabbing; }
+.vesper-canvas img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
+.vesper-zoom { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 10px; }
+.vesper-zoom button { min-width: 44px; min-height: 44px; border-radius: 50%; }
+.vesper-zoom output { width: 54px; text-align: center; font-variant-numeric: tabular-nums; }
+.vesper-zoom .vesper-reset { margin-left: 14px; border-radius: 3px; font-size: 14px; padding-inline: 10px; }
+.vesper-card {
+  width: clamp(256px, 23vw, 410px);
+  align-self: center;
+  max-height: 100%;
+  padding: 26px 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #f6efdf45 transparent;
+  overflow-wrap: anywhere;
+}
+.vesper-original { margin-top: 8px; color: var(--vesper-dim); font: 400 19px/1.3 var(--vesper-type); }
+.vesper-credit { margin-top: 24px; color: var(--vesper-brass); }
+.vesper-note { margin-top: 17px; padding-top: 20px; border-top: 1px solid var(--vesper-line); font: 400 16px/2 var(--vesper-type); }
+.vesper-card a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  margin-top: 16px;
+  color: var(--vesper-dim);
+  text-decoration: none;
+  font-size: 13px;
+}
+.vesper-card a svg { width: 16px; }
+
+@media (hover: hover) {
+  .vesper .vesper-step:hover, .vesper-zoom button:not(:disabled):hover { background: #fff1d918; border-color: #f6efdf9e; }
+  .vesper button:not(:disabled):hover, .vesper a:hover { color: var(--vesper-brass); }
+  .vesper .vesper-pick[aria-pressed='false']:hover, .vesper .vesper-go:hover { color: #141a18; background: var(--vesper-brass); }
+  .vesper .vesper-pick[aria-pressed='true']:hover { background: #e3be7826; }
+  .vesper-stops button:hover span { visibility: visible; }
+  .vesper-stops button:hover::before { height: 21px; background: var(--vesper-brass); }
+}
+@keyframes vesper-arrive { from { opacity: .3; transform: translateY(3px) scale(.989); } }
+@keyframes vesper-near { from { opacity: .67; transform: scale(.975); } }
+@media (prefers-reduced-motion: reduce) {
+  .vesper *, .vesper *::before, .vesper *::after { transition: none; animation: none; }
+  .vesper .vesper-canvas { animation: none; }
+}
+
+@media (max-width: 1150px) {
+  .vesper { --vesper-edge: 3vw; }
+  .vesper-stops button { width: 1.85vw; }
+  .vesper-dial { gap: 6px; }
+  .vesper-actions:has(.vesper-go) { gap: 6px; font-size: 14px; }
+  .vesper .vesper-go { padding-inline: 13px; }
+  .vesper-actions:has(.vesper-go) button { gap: 5px; }
+}
+@media (max-width: 960px) {
+  .vesper { --vesper-edge: 28px; }
+  .vesper-wall { padding-inline: 106px; }
+  .vesper-hall { grid-template-columns: minmax(154px, .6fr) minmax(0, 1fr) minmax(274px, 1fr); }
+  .vesper-label { text-align: left; padding-right: 18px; }
+  .vesper-dial { gap: 13px; }
+  .vesper-stops { width: 49px; height: 1px; background: var(--vesper-line); }
+  .vesper-stops button { display: none; }
+  .vesper .vesper-step { width: 48px; height: 48px; }
+}
+@media (max-width: 760px) {
+  .vesper { --vesper-edge: clamp(18px, 6vw, 32px); }
+  .vesper-hall {
+    grid-template-columns: 48px minmax(0, 1fr) 48px;
+    grid-template-rows: minmax(184px, 1fr) auto auto auto;
+    background: #0a0d0c;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+  .vesper-wall { padding: 42px max(27px, 6.5vw) 48px; }
+  .vesper-hall::before { grid-row: 2 / -1; background-size: 100% 132px; background-repeat: no-repeat; }
+  .vesper-label {
+    grid-column: 1 / -1;
+    padding: clamp(18px, 3.2dvh, 36px) 0 12px;
+    text-align: center;
+  }
+  .vesper-label h2 { font-size: 26px; }
+  .vesper-label p { font-size: 14px; margin-top: 6px; }
+  .vesper .vesper-step, .vesper-dial { grid-row: 3; }
+  .vesper-dial { grid-column: 2; justify-content: center; padding-block: 18px; font-size: 20px; }
+  .vesper .vesper-step { width: 44px; height: 44px; }
+  .vesper .vesper-step svg { width: 22px; height: 22px; }
+  .vesper-hall > .vesper-actions {
+    grid-area: 4 / 1 / 5 / -1;
+    justify-self: center;
+    padding-block: clamp(14px, 2.5dvh, 32px) 6px;
+    gap: 28px;
+  }
+  .vesper-hall > .vesper-actions:has(.vesper-go) { margin: 0; justify-content: space-between; width: min(100%, 370px); gap: 2px; }
+  .vesper .vesper-pick { padding-inline: 26px; }
+  .vesper .vesper-inspect { padding-inline: 4px; }
+  .vesper-actions:has(.vesper-go) .vesper-pick { padding-inline: 4px; }
+  .vesper-tools { padding: 8px 14px; font-size: 14px; }
+  .vesper-tools .vesper-pick { padding-inline: 16px; }
+  .vesper-tools > button span { display: none; }
+  .vesper-tools .vesper-actions { gap: 12px; }
+  .vesper-tools .vesper-actions:has(.vesper-go) { gap: 5px; }
+  .vesper-tools .vesper-actions:has(.vesper-go) .vesper-notes span { display: none; }
+  .vesper-tools .vesper-notes { min-width: 44px; }
+  .vesper-room { padding-inline: 12px; gap: 0; }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .vesper-room { flex-direction: column; }
+  .vesper-card { width: 100%; max-height: 39%; padding: 10px 12px 16px; }
+  .vesper-card h2 { font-size: 23px; }
+  .vesper-original { font-size: 17px; margin-top: 5px; }
+  .vesper-credit, .vesper-note, .vesper-card a { margin-top: 10px; }
+  .vesper-note { padding-top: 10px; line-height: 1.8; }
+  .vesper-zoom { padding-block: 5px; }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .vesper { --vesper-rail: 78px; --vesper-edge: 15px; }
+  .vesper-hall {
+    grid-template-columns: 48px 1fr minmax(0, auto) 48px;
+    grid-template-rows: minmax(160px, 1fr) auto;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .vesper-wall { padding: 25px 86px 28px; }
+  .vesper .vesper-step { grid-row: 1; width: 44px; height: 44px; }
+  .vesper-dial { display: none; }
+  .vesper-label { grid-column: 1 / 3; padding: 8px 10px 8px 0; text-align: left; }
+  .vesper-label h2 { font-size: 20px; }
+  .vesper-label p { margin-top: 3px; font-size: 12px; }
+  .vesper-hall > .vesper-actions { grid-area: 2 / 3 / 3 / -1; padding-block: 10px; }
+  .vesper-tools { padding-block: 4px; }
+  .vesper-zoom { padding: 0; }
+  .vesper-card { width: 32%; padding: 8px; }
+}
