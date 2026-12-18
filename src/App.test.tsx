@@ -2,8 +2,13 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { parseRef } from './references/catalog'
+import { atlas, forma, readRoute, vela } from './projects/routes'
+import VelaProject from './projects/vela/VelaProject'
 
 const storageKey = 'prompt-studio:settings:v1'
+vi.mock(import('./projects/vela/VelaProject'), async importOriginal => ({
+  default: vi.fn((await importOriginal()).default),
+}))
 
 beforeEach(() => {
   // Node 26 exposes a disabled global localStorage; use an isolated Web Storage instance.
@@ -26,14 +31,99 @@ function goTo(hash: string) {
 }
 
 describe('Prompt Studio views', () => {
+  it('resolves all VELA views and only accepts known-part learning links without changing old routes', () => {
+    for (const view of ['preview', 'map', 'studio'] as const) {
+      history.replaceState(null, '', vela.links[view])
+      expect(readRoute()).toMatchObject({ project: vela, view })
+    }
+    history.replaceState(null, '', '#vela/map/tone')
+    expect(readRoute()).toMatchObject({ project: vela, view: 'map', focus: 'tone' })
+    history.replaceState(null, '', '#vela/map/not-a-part')
+    expect(readRoute()).toBeNull()
+    history.replaceState(null, '', '#atlas/map')
+    expect(readRoute()).toMatchObject({ project: atlas, view: 'map' })
+    history.replaceState(null, '', '#preview')
+    expect(readRoute()).toMatchObject({ project: forma, view: 'preview' })
+  })
+
+  it('keeps one app draft across VELA routes and passes focus only on contextual map links', async () => {
+    const shell = vi.mocked(VelaProject).mockImplementation(({ view, focus }) => <div>{view}:{focus ?? 'base'}</div>)
+    render(<App />)
+    goTo('#vela/map/tone')
+    await screen.findByText('map:tone')
+    const [contextual] = shell.mock.calls.at(-1)!
+    expect(contextual.focus).toBe('tone')
+
+    goTo('#vela/studio')
+    await screen.findByText('studio:base')
+    const [studio] = shell.mock.calls.at(-1)!
+    expect(studio.draft).toBe(contextual.draft)
+    expect(Object.hasOwn(studio, 'focus')).toBe(false)
+
+    goTo('#vela/preview')
+    await screen.findByText('preview:base')
+    expect(shell.mock.calls.at(-1)![0].draft).toBe(contextual.draft)
+    expect(screen.getByRole('navigation', { name: '切换视图' })).toBeVisible()
+    expect(localStorage.getItem('prompt-studio:vela:v1')).toBeNull()
+  })
+
+  it('keeps a contextual VELA address on the selected part without adding visits or changing the plain map', async () => {
+    goTo('#vela/map/nav')
+    const length = history.length
+    const first = render(<App />)
+    expect(await screen.findByRole('heading', { name: '顶部导航栏' })).toBeVisible()
+    document.documentElement.scrollTop = 125
+    fireEvent.click(screen.getByRole('button', { name: '标注 04：影像色调' }))
+    expect(location.hash).toBe('#vela/map/tone')
+    expect(await screen.findByRole('heading', { name: '影像色调' })).toBeVisible()
+    expect(document.documentElement.scrollTop).toBe(125)
+    goTo('#vela/map/nav')
+    expect(await screen.findByRole('heading', { name: '顶部导航栏' })).toBeVisible()
+    fireEvent.click(screen.getByRole('button', { name: '05 图文编排' }))
+    expect(location.hash).toBe('#vela/map/story')
+    expect(history.length).toBe(length)
+    first.unmount()
+    localStorage.clear()
+    render(<App />)
+    expect(await screen.findByRole('heading', { name: '图文编排' })).toBeVisible()
+    goTo('#vela/map')
+    document.documentElement.scrollTop = 75
+    fireEvent.click(screen.getByRole('button', { name: '01 顶部导航栏' }))
+    expect(screen.getByRole('heading', { name: '顶部导航栏' })).toBeVisible()
+    expect(document.documentElement.scrollTop).toBe(75)
+    expect(location.hash).toBe('#vela/map')
+    expect(history.length).toBe(length)
+  })
+
+  it('leads with MUSE 04 and keeps all three VELA 03 routes, ATLAS and FORMA in the archive', () => {
+    render(<App />)
+    const projects = screen.getAllByRole('article')
+    expect(projects).toHaveLength(4)
+    const muse = within(projects[0])
+    expect(muse.getByRole('heading')).toHaveTextContent('MUSE')
+    expect(muse.getByText('04')).toBeVisible()
+    expect(muse.getByRole('link', { name: /漫游/ })).toHaveAttribute('href', '#muse/walk')
+    expect(muse.getByRole('link', { name: '画墙' })).toHaveAttribute('href', '#muse/wall')
+    expect(muse.getByRole('link', { name: '二选一' })).toHaveAttribute('href', '#muse/pair')
+    const vela = within(projects[1])
+    expect(vela.getByRole('heading')).toHaveTextContent('VELA GT')
+    expect(vela.getByRole('link', { name: '成品预览' })).toHaveAttribute('href', '#vela/preview')
+    expect(vela.getByRole('link', { name: '爆炸图' })).toHaveAttribute('href', '#vela/map')
+    expect(vela.getByRole('link', { name: '工作台' })).toHaveAttribute('href', '#vela/studio')
+    expect(projects.map(project => project.textContent)).toEqual(expect.arrayContaining([
+      expect.stringContaining('ATLAS'), expect.stringContaining('FORMA AUDIO'), expect.stringContaining('VELA GT'),
+    ]))
+  })
+
   it('opens the project archive without writing FORMA settings and links directly to both projects', async () => {
     const { container } = render(<App />)
     expect(location.hash).toBe('#projects')
     expect(screen.getByRole('heading', { name: '项目档案' })).toBeVisible()
     const projects = screen.getAllByRole('article')
-    expect(projects).toHaveLength(2)
-    for (const [index, name, prefix] of [[0, 'ATLAS', '#atlas/'], [1, 'FORMA', '#']] as const) {
-      const entry = within(projects[index])
+    expect(projects).toHaveLength(4)
+    for (const [name, prefix] of [['ATLAS', '#atlas/'], ['FORMA AUDIO', '#']] as const) {
+      const project = projects.find(article => article.textContent?.includes(name))!
+      const entry = within(project)
       expect(entry.getByRole('heading')).toHaveTextContent(name)
       expect(entry.getByRole('link', { name: '成品预览' })).toHaveAttribute('href', `${prefix}preview`)
       expect(entry.getByRole('link', { name: '爆炸图' })).toHaveAttribute('href', `${prefix}map`)
@@ -43,7 +133,7 @@ describe('Prompt Studio views', () => {
     const index = within(screen.getByRole('navigation', { name: '浏览' }))
     expect(index.getByRole('link', { name: '项目档案' })).toHaveAttribute('aria-current', 'page')
     expect(index.getByRole('link', { name: '参考库' })).toHaveAttribute('href', '#references')
-    expect(screen.getAllByRole('link')).toHaveLength(8)
+    expect(screen.getAllByRole('link')).toHaveLength(14)
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
     expect(localStorage.getItem(storageKey)).toBeNull()
   })

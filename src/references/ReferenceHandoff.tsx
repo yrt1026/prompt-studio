@@ -15,7 +15,7 @@ function useNotice() {
   return [status, setStatus] as const
 }
 
-function useCopy() {
+export function useCopy() {
   const [status, setStatus] = useNotice()
   const [manual, setManual] = useState<{ label: string; text: string; trigger: HTMLButtonElement } | null>(null)
   const field = useRef<HTMLTextAreaElement>(null)

@@ -1,0 +1,133 @@
+export type Art = {
+  id: string
+  title: string
+  original: string
+  artist: string
+  year: string
+  note: string
+  src: string
+  width: number
+  height: number
+  genre: string
+  source: string
+}
+
+export const works: Art[] = [
+  {
+    id: 'cypresses',
+    title: '有柏树的麦田',
+    original: 'Wheat Field with Cypresses',
+    artist: '文森特·梵高',
+    year: '1889',
+    note: '沿着金色的麦浪往右看，深绿的柏树忽然向上蹿。再看树梢旁的白云，弯得像不像麦浪？',
+    src: '/muse/cypresses.webp',
+    width: 2320,
+    height: 1847,
+    genre: '风景',
+    source: 'https://www.metmuseum.org/art/collection/search/436535',
+  },
+  {
+    id: 'pitcher',
+    title: '持水壶的年轻女子',
+    original: 'Young Woman with a Water Pitcher',
+    artist: '约翰内斯·维米尔',
+    year: '约1662',
+    note: '从左边的窗格看起，找找光落在头巾和水壶上的地方。哪一处的白更柔和？',
+    src: '/muse/pitcher.webp',
+    width: 1636,
+    height: 1840,
+    genre: '人物',
+    source: 'https://www.metmuseum.org/art/collection/search/437881',
+  },
+  {
+    id: 'wave',
+    title: '神奈川冲浪里',
+    original: 'Under the Wave off Kanagawa',
+    artist: '葛饰北斋',
+    year: '约1830–1832',
+    note: '在大浪弯起的空隙里找一找富士山。再看左下方的小浪，它也有一顶白色的山尖。',
+    src: '/muse/wave.webp',
+    width: 1840,
+    height: 1237,
+    genre: '风景',
+    source: 'https://www.metmuseum.org/art/collection/search/45434',
+  },
+  {
+    id: 'irises',
+    title: '鸢尾花',
+    original: 'Irises',
+    artist: '文森特·梵高',
+    year: '1890',
+    note: '从瓶口挑一片细长的叶子，顺着它看到叶尖。旁边的蓝紫花瓣却拐了好几个弯。',
+    src: '/muse/irises.webp',
+    width: 1840,
+    height: 1459,
+    genre: '静物',
+    source: 'https://www.metmuseum.org/art/collection/search/436528',
+  },
+  {
+    id: 'bubbles',
+    title: '吹肥皂泡',
+    original: 'Soap Bubbles',
+    artist: '让-巴蒂斯特·西梅翁·夏尔丹',
+    year: '约1733–1734',
+    note: '顺着细管找到透明的泡泡。试着遮住边缘那几处亮光，还能看清它有多大吗？',
+    src: '/muse/bubbles.webp',
+    width: 1840,
+    height: 1779,
+    genre: '人物',
+    source: 'https://www.metmuseum.org/art/collection/search/435888',
+  },
+  {
+    id: 'venice',
+    title: '从安康圣母教堂门廊看威尼斯',
+    original: 'Venice, from the Porch of Madonna della Salute',
+    artist: '约瑟夫·马洛德·威廉·透纳',
+    year: '约1835',
+    note: '先看近处小船的深色轮廓，再往水道尽头看。到哪里，你开始分不清楼房和天空了？',
+    src: '/muse/venice.webp',
+    width: 1840,
+    height: 1372,
+    genre: '风景',
+    source: 'https://www.metmuseum.org/art/collection/search/437853',
+  },
+  {
+    id: 'lavoisier',
+    title: '拉瓦锡夫妇肖像',
+    original: 'Antoine Laurent Lavoisier and Marie Anne Lavoisier',
+    artist: '雅克-路易·大卫',
+    year: '1788',
+    note: '看看两个人的目光：坐着的男子抬头望向身旁，站着的女子又在看谁？',
+    src: '/muse/lavoisier.webp',
+    width: 1397,
+    height: 1840,
+    genre: '人物',
+    source: 'https://www.metmuseum.org/art/collection/search/436106',
+  },
+  {
+    id: 'bouquet',
+    title: '瓶中花束',
+    original: 'Bouquet of Flowers in a Vase',
+    artist: '文森特·梵高',
+    year: '1890',
+    note: '在密密的花瓣间找几块露出来的深蓝。哪一朵白花被这片蓝衬得最亮？',
+    src: '/muse/bouquet.webp',
+    width: 1533,
+    height: 1840,
+    genre: '静物',
+    source: 'https://www.metmuseum.org/art/collection/search/436525',
+  },
+  {
+    id: 'straw-hat',
+    title: '戴草帽的自画像',
+    original: 'Self-Portrait with a Straw Hat',
+    artist: '文森特·梵高',
+    year: '1887',
+    note: '看看帽檐上的短线怎样绕着头转，再看下巴上的橘红色短线。笔尖换了哪个方向？',
+    src: '/muse/straw-hat.webp',
+    width: 1479,
+    height: 1840,
+    genre: '人物',
+    source: 'https://www.metmuseum.org/art/collection/search/436532',
+  },
+]

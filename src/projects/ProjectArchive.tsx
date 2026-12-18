@@ -2,7 +2,8 @@ import { lazy, Suspense } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import StudioBrand from '../components/StudioBrand'
 import ProductArtwork from '../components/ProductArtwork'
-import { atlas, projects } from './routes'
+import { atlas, projects, vela } from './routes'
+import { works } from './muse/collection'
 import './archive.css'
 
 const AtlasCover = lazy(() => import('./AtlasCover'))
@@ -19,6 +20,26 @@ export function IndexHeader({ library = false }: { library?: boolean }) {
   )
 }
 
+function MuseCover() {
+  return (
+    <article className="ps-entry muse-plate" aria-labelledby="project-04">
+      <div className="muse-plate-print" aria-hidden="true">
+        {works.slice(0, 3).map(work => <img key={work.id} src={work.src} alt="" />)}
+      </div>
+      <div className="muse-plate-type">
+        <div className="muse-plate-no"><span>04</span> 私人美术馆</div>
+        <h2 id="project-04"><span lang="en">MUSE</span>三幅成展</h2>
+        <p>挑三幅喜欢的画，办一场自己的展。</p>
+      </div>
+      <nav aria-label="MUSE" className="muse-plate-links">
+        <a href="#muse/walk">漫游 <ArrowUpRight size={18} aria-hidden="true" /></a>
+        <a href="#muse/wall">画墙</a>
+        <a href="#muse/pair">二选一</a>
+      </nav>
+    </article>
+  )
+}
+
 export default function ProjectArchive() {
   return (
     <div className="ps-archive">
@@ -29,10 +50,21 @@ export default function ProjectArchive() {
           <span lang="en">Project Index</span>
         </div>
         <div className="ps-shelf">
+          <MuseCover />
           {projects.map(project => (
-            <article className="ps-entry" data-featured={project === atlas} key={project.number} aria-labelledby={`project-${project.number}`}>
+            <article className="ps-entry" data-featured={project === atlas} data-vela={project === vela || undefined}
+              key={project.number} aria-labelledby={`project-${project.number}`}>
               <div className="ps-cover" inert aria-hidden="true">
-                {project === atlas ? (
+                {project === vela ? (
+                  <div className="ps-vela-cover">
+                    <img src="/vela/front.webp" alt="" />
+                    <div className="ps-vela-cover-copy">
+                      <span>03 / ELECTRIC GRAND TOURER</span>
+                      <strong>VELA <i>GT</i></strong>
+                      <small>光线、比例与路面的相遇</small>
+                    </div>
+                  </div>
+                ) : project === atlas ? (
                   <Suspense fallback={null}><AtlasCover /></Suspense>
                 ) : (
                   <div className="ps-earbuds forma">

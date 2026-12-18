@@ -1,5 +1,12 @@
 Prompt Studio — Third-party notices
 
+MUSE · 三幅成展: see muse/CREDITS.txt for individual artwork sources
+and rights information. The MIT software license does not apply to these images.
+
+VELA GT vehicle imagery: see vela/CREDITS.txt for source, attribution,
+modifications and the applicable license. The MIT software license does
+not supersede the artwork's license.
+
 The following packages supply code, icons or fonts to the browser build.
 Their licenses apply independently of the project license. Identical
 notices are grouped. For exact versions see package-lock.json.
