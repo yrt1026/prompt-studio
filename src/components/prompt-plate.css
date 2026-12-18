@@ -1,0 +1,273 @@
+.prompt-plate {
+  --plate-paper: #f5f4ef;
+  --plate-ink: #272824;
+  --plate-muted: #62635d;
+  --plate-rule: #888981;
+  --plate-accent: #b95339;
+  --plate-accent-text: #a34731;
+  --plate-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  container: prompt-plate / inline-size;
+  width: 100%;
+  max-width: 1520px;
+  margin: 0 auto;
+  color: var(--plate-ink);
+}
+
+.prompt-plate__drawing {
+  --margin-width: clamp(190px, 17cqi, 270px);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: var(--margin-width) minmax(0, 1fr) var(--margin-width);
+  grid-template-rows: repeat(3, auto);
+  grid-auto-flow: column;
+  align-items: start;
+  gap: clamp(18px, 1.75cqi, 28px) 4.5cqi;
+}
+
+.prompt-plate__sample {
+  grid-area: 1 / 2 / -1 / 3;
+  align-self: center;
+  min-width: 0;
+}
+
+.prompt-plate__note {
+  position: relative;
+  min-width: 0;
+  margin-top: 1cqi;
+  overflow-wrap: anywhere;
+}
+
+.prompt-plate__label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  color: var(--plate-ink);
+  background: none;
+  cursor: pointer;
+  text-align: left;
+}
+
+/* Extend the native button over its own caption, never over the sample. */
+.prompt-plate__label::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.prompt-plate__note[data-margin='left'] .prompt-plate__label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--plate-rule);
+}
+
+.prompt-plate__label strong {
+  font-size: clamp(16px, 1.25cqi, 19px);
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.prompt-plate__index {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font: 600 14px/1 var(--plate-mono);
+}
+
+.prompt-plate__label:is(:hover, :focus-visible, [aria-pressed='true']),
+.prompt-plate__note[data-active='true'] .prompt-plate__effect {
+  color: var(--plate-accent-text);
+}
+
+.prompt-plate__label[aria-pressed='true'] .prompt-plate__index {
+  color: white;
+  border-color: var(--plate-accent);
+  background: var(--plate-accent);
+}
+
+.prompt-plate__note .prompt-plate__label[aria-pressed='true']::after {
+  height: 2px;
+  background: var(--plate-accent);
+}
+
+.prompt-plate__label:focus-visible {
+  outline: 2px solid var(--plate-accent);
+  outline-offset: 4px;
+}
+
+.prompt-plate__text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+  margin-top: 9px;
+  font-size: clamp(14px, 1.08cqi, 16px);
+  line-height: 1.55;
+  color: #393b35;
+  white-space: pre-wrap;
+}
+
+.prompt-plate__effect {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  margin-top: 6px;
+  color: var(--plate-muted);
+  font-size: clamp(13px, 1cqi, 15px);
+  line-height: 1.5;
+}
+
+.prompt-plate__effect svg {
+  flex: none;
+  margin-top: .13em;
+}
+
+.prompt-plate__leaders {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-linejoin: round;
+  color: var(--plate-rule);
+}
+
+.prompt-plate__leaders [data-active='true'] {
+  color: var(--plate-accent);
+  stroke-width: 1.8;
+}
+
+.prompt-plate__pin {
+  fill: #585a53;
+  stroke: var(--plate-paper);
+  stroke-width: 1.4;
+}
+
+[data-active='true'] > .prompt-plate__pin { fill: currentColor; }
+[data-active='false'] > .prompt-plate__ring,
+.prompt-plate__tag { display: none; }
+
+.prompt-plate__transcript {
+  max-width: 100%;
+  margin-top: clamp(22px, 2.4cqi, 38px);
+  padding-top: 6px;
+  border-top: 1px solid #bcbbb2;
+}
+
+.prompt-plate__tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px clamp(22px, 2.5cqi, 40px);
+  font-size: 14px;
+}
+
+.prompt-plate__tools button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: none;
+  font-weight: 550;
+  cursor: pointer;
+}
+
+.prompt-plate__tools button:hover,
+.prompt-plate__tools [role='status'] { color: var(--plate-accent-text); }
+.prompt-plate__tools [aria-expanded='true'] svg { transform: rotate(180deg); }
+
+.prompt-plate__transcript textarea {
+  width: min(100%, 76ch);
+  max-height: 55vh;
+  padding: 14px 16px;
+  border: 1px solid #c9c8be;
+  border-radius: 2px;
+  resize: vertical;
+  background: #fdfcf8;
+  color: var(--plate-ink);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+.prompt-plate__transcript :focus-visible {
+  outline: 2px solid var(--plate-accent);
+  outline-offset: 2px;
+}
+
+/* Along the sample edge, keep the same six references without shrinking type. */
+@container prompt-plate (width < 1060px) {
+  .prompt-plate__drawing {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-rows: auto auto auto;
+    grid-auto-flow: row;
+    max-width: 890px;
+    margin-inline: auto;
+    gap: 10px 0;
+  }
+
+  .prompt-plate__sample {
+    grid-area: 1 / 1 / 2 / -1;
+    margin: 0 15px 6px;
+  }
+
+  .prompt-plate__wire,
+  .prompt-plate__note[data-active='false'] .prompt-plate__annotation,
+  .prompt-plate__note .prompt-plate__label::before,
+  .prompt-plate__note .prompt-plate__label::after { display: none; }
+
+  .prompt-plate__tag { display: initial; }
+  .prompt-plate__tag circle { fill: var(--plate-paper); }
+  .prompt-plate__tag text {
+    fill: var(--plate-ink);
+    stroke: none;
+    font: 600 13px var(--plate-mono);
+  }
+  [data-active='true'] > .prompt-plate__tag circle { fill: currentColor; }
+  [data-active='true'] > .prompt-plate__tag text { fill: white; }
+
+  .prompt-plate__note { display: contents; }
+  .prompt-plate__label {
+    grid-row: 2;
+    justify-content: center;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 44px;
+  }
+  .prompt-plate__label strong { font-size: 14px; }
+  .prompt-plate__annotation {
+    grid-area: 3 / 1 / 4 / -1;
+    border-top: 1px solid #c9cac1;
+    padding-top: 14px;
+  }
+  .prompt-plate__text { margin: 0; font-size: 16px; }
+  .prompt-plate__effect { font-size: 14px; }
+}
+
+@container prompt-plate (width < 690px) {
+  .prompt-plate__label strong { display: none; }
+  .prompt-plate__annotation::before {
+    content: attr(data-title);
+    display: block;
+    margin-bottom: 6px;
+    color: var(--plate-accent-text);
+    font-weight: 650;
+    font-size: 17px;
+  }
+}

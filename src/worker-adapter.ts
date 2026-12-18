@@ -1,4 +1,4 @@
-import type { PresetId, PromptBlock, StudioConfig } from './prompt-engine'
+import type { PresetId, PreviewElementId, PromptBlock, StudioConfig } from './prompt-engine'
 
 export type WorkerMode = 'local-demo' | 'niuma-1'
 
@@ -46,12 +46,10 @@ export interface WorkerAdapter {
   run(input: WorkerRunInput): Promise<WorkerRun>
 }
 
-const demoElements: PageElement[] = [
-  { id: 'hero', type: 'section', label: '主视觉版式' },
-  { id: 'visual', type: 'visual', label: '产品视觉' },
-  { id: 'content', type: 'content', label: '产品文案' },
-  { id: 'details', type: 'details', label: '组件细节' },
-]
+const elementTypes: Record<PreviewElementId, string> = {
+  hero: 'section', content: 'heading', description: 'paragraph',
+  visual: 'visual', action: 'button', details: 'details',
+}
 
 function mappingFor(blocks: PromptBlock[]): Record<string, string[]> {
   return Object.fromEntries(blocks.map((block) => [block.id, [block.elementId]]))
@@ -73,7 +71,9 @@ export class LocalDemoAdapter implements WorkerAdapter {
       resultLabel: '本地固定演示结果 · 未调用真实模型',
       assets: [],
       metadata: { adapter: 'local-demo', pageType: input.pageType },
-      elements: demoElements,
+      elements: input.promptBlocks.map(({ elementId, title }) => ({
+        id: elementId, type: elementTypes[elementId], label: title,
+      })),
       promptBlockMapping: mappingFor(input.promptBlocks),
     }
   }

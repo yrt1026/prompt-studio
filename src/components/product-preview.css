@@ -1,0 +1,338 @@
+/* Each document, including each half of a comparison, measures its own canvas. */
+.forma {
+  --product-accent: #54685d;
+  --product-radius: 16px;
+  --product-title-size: 56px;
+  --product-body-size: 18px;
+  --paper: #f7f8f3;
+  --text: #1e2c25;
+  --secondary: #56635b;
+  --rule: #d9dfd6;
+  --on-accent: white;
+  --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  container: forma / inline-size;
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  margin-inline: auto;
+  background: var(--paper);
+  color: var(--text);
+  font: 400 16px/1.5 'Helvetica Neue', Arial, 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif;
+  text-align: left;
+  letter-spacing: normal;
+  -webkit-text-size-adjust: 100%;
+}
+
+.forma[data-preset='editorial'] {
+  --product-accent: #b65b3f;
+  --product-radius: 8px;
+  --paper: #f9f1e6;
+  --text: #392820;
+  --secondary: #73584b;
+  --rule: #e4d4c5;
+}
+
+.forma[data-preset='technical'] {
+  --product-accent: #d4fa56;
+  --product-radius: 4px;
+  --paper: #131615;
+  --text: #f0f3ee;
+  --secondary: #aeb6ae;
+  --rule: #363c38;
+  --on-accent: #151810;
+}
+
+.forma button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.forma button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.forma svg { display: block; }
+.forma :is(.product-cta, .detail-cell, .dialog-close) svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The ratios are unitless, so a user-supplied length still scales continuously
+   in small diagram/compare samples, including browsers without typed division. */
+.forma .product-document {
+  --title-scale: min(1, tan(atan2(100cqw, 1280px)));
+  --body-scale: min(1, tan(atan2(100cqw, 1060px)));
+  --gutter: max(5.25cqw, 50cqw - 760px);
+  --rhythm: 1;
+  --space: calc(min(1cqw, 15px) * var(--rhythm));
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.forma .density-compact { --rhythm: .75; }
+.forma .density-airy { --rhythm: 1.23; }
+.forma[data-mode='preview'] .product-document {
+  --body-scale: clamp(.84, tan(atan2(100cqw, 1060px)), 1);
+  min-height: 100svh;
+  min-height: 100dvh;
+}
+
+.forma .product-header,
+.forma .product-brand,
+.forma .product-nav,
+.forma .product-kicker,
+.forma .art-caption,
+.forma .finish-picker,
+.forma .detail-cell,
+.forma .dialog-topics { display: flex; align-items: center; }
+
+.forma .product-header {
+  justify-content: space-between;
+  min-height: min(8cqw, 92px);
+  padding-inline: var(--gutter);
+  border-bottom: 1px solid var(--rule);
+  white-space: nowrap;
+}
+
+.forma .product-brand {
+  gap: .6em;
+  font-size: min(1.8cqw, 20px);
+  font-weight: 800;
+  letter-spacing: .095em;
+}
+
+.forma .product-brand svg { width: 1.68em; color: var(--product-accent); }
+.forma .product-model { font: 500 min(1.4cqw, 13px)/1.4 var(--mono); letter-spacing: .09em; color: var(--secondary); }
+.forma .product-nav { gap: min(3.3cqw, 48px); }
+.forma .product-nav button { min-height: 44px; color: var(--secondary); font-size: clamp(13px, 1.18cqw, 16px); }
+.forma .product-nav button:hover { color: var(--text); text-decoration: underline; text-underline-offset: .5em; }
+
+.forma .product-hero {
+  flex: 1;
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.035fr);
+  gap: min(3cqw, 46px);
+  padding: calc(4.2 * var(--space)) var(--gutter);
+}
+
+.forma .hero-copy { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.forma .align-center .hero-copy { align-items: center; text-align: center; }
+.forma .align-right .hero-copy { align-items: flex-end; text-align: right; }
+.forma .product-kicker {
+  gap: .95em;
+  color: var(--secondary);
+  font-size: min(1.53cqw, 15px);
+  line-height: 1.4;
+  font-weight: 500;
+  letter-spacing: .12em;
+}
+.forma .product-kicker i { width: 2.15em; height: 1px; background: currentColor; }
+.forma .product-title {
+  margin: calc(2.25 * var(--space)) 0 0;
+  font-size: calc(var(--product-title-size) * var(--title-scale));
+  font-weight: 650;
+  line-height: 1.27;
+  letter-spacing: -.035em;
+  white-space: nowrap;
+}
+.forma .product-title em { display: block; margin-inline-end: -.22em; color: var(--product-accent); font-style: normal; }
+.forma .type-editorial :is(.product-title, .product-dialog h2, .detail-cell strong) {
+  font-family: 'Iowan Old Style', 'Songti SC', 'Noto Serif CJK SC', SimSun, serif;
+  font-weight: 600;
+}
+.forma .type-technical :is(.product-title, .product-kicker, .detail-cell strong, .product-dialog h2) {
+  font-family: var(--mono), 'Noto Sans Mono CJK SC', 'PingFang SC', monospace;
+  font-weight: 700;
+}
+.forma .type-technical .product-kicker { color: var(--product-accent); }
+.forma .product-description {
+  max-width: min(100%, 23.5em);
+  margin: calc(1.85 * var(--space)) 0 0;
+  color: var(--secondary);
+  font-size: calc(var(--product-body-size) * var(--body-scale));
+  line-height: 1.85;
+  text-wrap: balance;
+}
+.forma .product-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.65em;
+  margin-top: calc(2.75 * var(--space));
+  padding: 0 1.55em;
+  min-height: 3.32em;
+  background: var(--product-accent);
+  color: var(--on-accent);
+  border-radius: var(--product-radius);
+  font-size: min(1.62cqw, 16px);
+  font-weight: 600;
+  letter-spacing: .045em;
+  white-space: nowrap;
+}
+@supports (color: contrast-color(red)) {
+  .forma .product-cta { color: contrast-color(var(--product-accent)); }
+}
+.forma .product-cta svg { width: 1.4em; }
+.forma button.product-cta:hover { filter: brightness(1.08); }
+.forma .product-cta:focus-visible { outline-color: var(--text); }
+.forma[data-mode='preview'] .product-cta { min-height: max(44px, 3.32em); font-size: clamp(14px, 1.3cqw, 16px); }
+
+/* Matching pigment ramps keep the enamel, ear tips, edges and case in the same light. */
+.forma [data-finish='neutral'] {
+  --plate: #c4d3c3;
+  --light: #f2f5e9;
+  --glint: #f8fff1;
+  --pearl: #c1d0bb;
+  --enamel: #849e8b;
+  --shade: #42594f;
+  --ink: #1a3029;
+  --engraving: #354b41;
+  --floor-shadow: #283b31;
+  --caption: #24372a;
+}
+.forma [data-finish='editorial'] {
+  --plate: #e5bca4;
+  --light: #fff0de;
+  --glint: #ffecda;
+  --pearl: #f1b294;
+  --enamel: #c77657;
+  --shade: #84412e;
+  --ink: #46211b;
+  --engraving: #632e20;
+  --floor-shadow: #61230b;
+  --caption: #522515;
+}
+.forma [data-finish='technical'] {
+  --plate: #2e3534;
+  --light: #747e7d;
+  --glint: #c5cfce;
+  --pearl: #707b78;
+  --enamel: #383f40;
+  --shade: #141919;
+  --ink: #050808;
+  --engraving: #b2c0b9;
+  --floor-shadow: #010504;
+  --caption: #f3f7f3;
+}
+.forma .product-art { border-radius: var(--product-radius); overflow: clip; }
+.forma .product-finish {
+  position: relative;
+  background: radial-gradient(ellipse at 26% 17%, var(--light), transparent 77%), var(--plate);
+  color: var(--caption);
+}
+.forma .earbud-render { width: 100%; height: auto; }
+.forma .sound-rings { opacity: .1; }
+.forma .object-shadow { opacity: .48; }
+.forma .shadow-none .object-shadow { opacity: 0; }
+.forma .shadow-deep .object-shadow { opacity: .98; }
+.forma .shadow-deep .product-art { box-shadow: 0 1.6cqw 3.2cqw rgb(0 0 0 / 25%); }
+.forma .art-caption {
+  position: absolute;
+  inset: auto 5% 5%;
+  justify-content: space-between;
+  font-size: min(1.4cqw, 14px);
+  font-weight: 500;
+  letter-spacing: .1em;
+}
+.forma[data-mode='preview'] .art-caption { bottom: 2%; font-size: clamp(12px, 1.15cqw, 14px); }
+.forma .finish-picker button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; }
+.forma .finish-picker button::after {
+  content: '';
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / 36%);
+  background: linear-gradient(140deg, var(--pearl), var(--enamel) 46%, var(--shade));
+}
+.forma .finish-picker button:is([aria-pressed='true'], :hover, :focus-visible)::after { outline: 1.5px solid currentColor; outline-offset: 4px; }
+
+.forma .product-details {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  padding: calc(3 * var(--space)) var(--gutter);
+  border-top: 1px solid var(--rule);
+}
+.forma .detail-cell { gap: min(1.65cqw, 24px); justify-content: center; }
+.forma .detail-cell + .detail-cell { border-left: 1px solid var(--rule); }
+.forma .detail-cell svg { width: min(4.15cqw, 48px); color: var(--product-accent); }
+.forma .detail-cell strong { display: block; font-size: min(1.95cqw, 21px); font-weight: 600; line-height: 1.4; }
+.forma .detail-cell small { display: block; font-size: min(1.55cqw, 14px); margin-top: .42em; color: var(--secondary); }
+.forma[data-mode='preview'] .detail-cell small { font-size: clamp(12px, 1.3cqw, 14px); }
+.forma[data-mode='preview'] .detail-cell strong { font-size: clamp(15px, 1.95cqw, 21px); }
+
+/* The real page and phone previews stack. Diagram thumbnails always retain all six regions. */
+@container forma (max-width: 599px) {
+  .forma:not([data-mode='map']) .product-document {
+    --title-scale: min(1, tan(atan2(100cqw, 620px)));
+    --body-scale: min(.94, tan(atan2(100cqw, 403px)));
+    --space: calc(min(2cqw, 10px) * var(--rhythm));
+    --gutter: 6cqw;
+  }
+  .forma:not([data-mode='map']) .product-header { min-height: max(54px, 15cqw); }
+  .forma:not([data-mode='map']) .product-brand { font-size: min(3.1cqw, 16px); }
+  .forma:not([data-mode='map']) .product-model { font-size: min(2.55cqw, 11px); letter-spacing: .03em; }
+  .forma:not([data-mode='map']) .product-hero { grid-template-columns: minmax(0, 1fr); gap: calc(3.6 * var(--space)); }
+  .forma:not([data-mode='map']) .product-kicker { font-size: min(3.1cqw, 14px); }
+  .forma:not([data-mode='map']) .product-title { margin-top: calc(1.8 * var(--space)); }
+  .forma:not([data-mode='map']) .product-description { max-width: 100%; line-height: 1.75; }
+  .forma:not([data-mode='map']) .product-cta { font-size: min(3.7cqw, 16px); min-height: max(44px, 3.2em); }
+  .forma:not([data-mode='map']) .art-caption { font-size: min(3.2cqw, 14px); }
+  .forma:not([data-mode='map']) .detail-cell { flex-direction: column; gap: 1.65cqw; }
+  .forma:not([data-mode='map']) .detail-cell strong { font-size: min(3.55cqw, 18px); }
+  .forma:not([data-mode='map']) .detail-cell svg { width: min(7.2cqw, 40px); }
+  .forma:not([data-mode='map']) .detail-cell small { display: none; }
+}
+@container forma (max-width: 364px) {
+  .forma .product-nav button:first-child { display: none; }
+}
+
+/* Native modal stays above the preview pane, with focus and Escape confined to it. */
+.forma .product-dialog {
+  width: min(92vw, 540px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--product-radius);
+  background: var(--paper);
+  color: var(--text);
+  box-shadow: 0 20px 100px rgb(0 0 0 / 24%);
+}
+.forma .product-dialog::backdrop { background: rgb(10 18 15 / 52%); }
+.forma .dialog-body { padding: clamp(24px, 6vw, 44px); }
+.forma .dialog-close { position: absolute; top: 16px; right: 16px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; }
+.forma .dialog-close:hover { background: var(--rule); }
+.forma .dialog-close svg { width: 22px; }
+.forma .product-dialog h2 { margin: 0; font-size: clamp(26px, 5vw, 36px); }
+.forma .dialog-topics { gap: clamp(14px, 4vw, 32px); margin-top: 18px; border-bottom: 1px solid var(--rule); }
+.forma .dialog-topics button { color: var(--secondary); font-size: clamp(13px, 3.8vw, 16px); min-height: 48px; }
+.forma .dialog-topics button[aria-pressed='true'] { color: var(--text); font-weight: 600; box-shadow: inset 0 -2px var(--product-accent); }
+.forma .product-dialog h3 { margin: 28px 0 12px; font-size: 20px; line-height: 1.5; }
+.forma .product-dialog p { margin: 0; color: var(--secondary); font-size: 16px; line-height: 1.85; text-wrap: pretty; }
+
+/* Inspection uses outlines, never overlays or hit-test interceptors. */
+.forma [data-preview-element] { cursor: pointer; }
+.forma [data-preview-element]:is(:focus-visible, [data-highlighted='true']) {
+  outline: 2px solid var(--product-accent);
+  outline-offset: 3px;
+}
+.forma [data-preview-element]:is(.product-hero, .product-details) { outline-offset: -2px; }
+.forma [data-preview-element]:focus-visible { outline-color: var(--text); }
+@media (hover: hover) {
+  .forma [data-highlighted='false']:hover:not(:has([data-preview-element]:hover)) { outline: 1px dashed var(--product-accent); }
+}
+
+/* Only the studio (including comparisons) receives a device frame. */
+.forma.device-frame { flex: 0 0 auto; }
+.forma.frame-browser { overflow: clip; border-radius: 10px; border: 1px solid #d8dbd6; box-shadow: 0 6px 22px #19221512; }
+.forma .browser-chrome { position: relative; display: flex; align-items: center; gap: 5px; padding-inline: 12px; height: clamp(26px, 4.6cqw, 38px); background: #f6f7f5; border-bottom: 1px solid #e0e3df; }
+.forma .browser-chrome span { width: clamp(5px, 1cqw, 8px); aspect-ratio: 1; border-radius: 50%; background: #cfd2cd; }
+.forma .browser-address { width: 46%; margin: auto; position: absolute; left: 27%; border: 1px solid #e5e7e3; border-radius: 4px; background: white; color: #626965; text-align: center; font: clamp(9px, 1.4cqw, 12px)/1.68 var(--mono); }
+.forma:is(.frame-iphone, .frame-pixel) { width: min(100%, 384px); overflow: clip; border: 8px solid #202120; border-radius: 40px; box-shadow: 0 6px 22px #16181822; }
+.forma.frame-pixel { border-width: 6px; border-radius: 25px; }
+.forma:is(.frame-iphone, .frame-pixel) .product-document { padding-top: 22px; }
+.forma :is(.device-notch, .device-camera) { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); background: #121312; border-radius: 20px; width: 23%; height: 17px; }
+.forma .device-camera { width: 12px; height: 12px; }
