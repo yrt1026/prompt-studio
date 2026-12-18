@@ -2,7 +2,7 @@ import { lazy, Suspense } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import StudioBrand from '../components/StudioBrand'
 import ProductArtwork from '../components/ProductArtwork'
-import { atlas, projects } from './routes'
+import { atlas, projects, vela } from './routes'
 import './archive.css'
 
 const AtlasCover = lazy(() => import('./AtlasCover'))
@@ -30,9 +30,19 @@ export default function ProjectArchive() {
         </div>
         <div className="ps-shelf">
           {projects.map(project => (
-            <article className="ps-entry" data-featured={project === atlas} key={project.number} aria-labelledby={`project-${project.number}`}>
+            <article className="ps-entry" data-featured={project === atlas} data-vela={project === vela || undefined}
+              key={project.number} aria-labelledby={`project-${project.number}`}>
               <div className="ps-cover" inert aria-hidden="true">
-                {project === atlas ? (
+                {project === vela ? (
+                  <div className="ps-vela-cover">
+                    <img src="/vela/front.webp" alt="" />
+                    <div className="ps-vela-cover-copy">
+                      <span>03 / ELECTRIC GRAND TOURER</span>
+                      <strong>VELA <i>GT</i></strong>
+                      <small>光线、比例与路面的相遇</small>
+                    </div>
+                  </div>
+                ) : project === atlas ? (
                   <Suspense fallback={null}><AtlasCover /></Suspense>
                 ) : (
                   <div className="ps-earbuds forma">
