@@ -2,6 +2,8 @@
 
 一个给非专业用户的交互式视觉参考库。先逛完整作品，点一点感兴趣的地方，看看换个做法有什么不同，再用自己的话告诉别人或 AI 想要什么。无需账号、后端或模型服务。
 
+**[素材资源池：现成素材、下载入口与许可速查](docs/asset-pool.md)**
+
 ## 快速开始
 
 建议使用 Node.js 22，与 CI 一致。
@@ -11,7 +13,15 @@ npm ci
 npm run dev
 ```
 
-打开 Vite 输出的地址，默认进入项目档案（`#projects`）。选择「参考库」（`#references`）浏览条目，或在地址末尾加上下表中的片段直达作品。
+打开 Vite 输出的地址，默认进入项目档案（`#projects`）。选择「参考库」（`#references`）浏览条目，或在地址末尾加上下面的片段直达作品。
+
+### 04 MUSE · 三幅成展
+
+漫游 `#muse/walk` · 画墙 `#muse/wall` · 二选一 `#muse/pair`
+
+任选一种方式挑出三幅画，布展时调整顺序，给展览取名，再点「开幕」。换个入口试试，点「看提示词」比较三种选画方式的差异。整个过程都在本机的静态页面里完成。
+
+### 01–03 项目入口
 
 | 项目 | 成品预览 | 爆炸图 | 工作台 |
 | --- | --- | --- | --- |
@@ -77,7 +87,7 @@ npm run dev
 
 原来的三个地址仍可用。在爆炸图中点选主标题、正文、行动按钮、版式结构、产品视觉或卖点区，查看对应的提示词。工作台可调节字号、主色和对齐方式，点「对比样式」与同一设备下的中性基线对照。设备外框只在工作台显示。
 
-## 本地保存
+## 01–03 的本地保存
 
 三个项目在浏览器的 `localStorage` 中分开保存设置，重置互不影响。01 沿用 `prompt-studio:settings:v1`，可读取原有的有效设置。02 使用 `prompt-studio:atlas:v1`，另存命名快照。03 使用 `prompt-studio:vela:v1`，保存视觉选择和当前部位。
 
@@ -102,4 +112,4 @@ npx vite build --outDir "$(mktemp -d)"
 - `src/projects/forma/FormaProject.tsx` 组合商品页、爆炸图和工作台；`src/prompt-engine.ts` 生成提示词，`src/studio-settings.ts` 校验和保存设置。
 - `src/worker-adapter.ts` 是独立的 Worker 接口。当前界面不调用它，预览不依赖模型推理。
 
-参见[架构决策](docs/decisions/)、[项目许可证](LICENSE)和[第三方依赖、图标及字体许可声明](public/THIRD-PARTY-NOTICES.txt)。
+参见[架构决策](docs/decisions/)、[软件许可证（MIT）](LICENSE)和[第三方依赖及素材许可声明](public/THIRD-PARTY-NOTICES.txt)。

@@ -1,4 +1,5 @@
 import { parts, type Part } from './vela/model'
+import { works } from './muse/collection'
 
 const views = ['preview', 'map', 'studio'] as const
 export type View = typeof views[number]
@@ -30,12 +31,39 @@ export const vela = {
 
 export const projects = [vela, atlas, forma]
 
+export type MuseMode = 'walk' | 'wall' | 'pair'
+export type MuseRoute = { view: 'muse'; mode: MuseMode } & (
+  | { page: 'browse'; detailId: string | null }
+  | { page: 'arrange' }
+  | { page: 'show'; index: number }
+)
+
+export function browseLink(mode: MuseMode, id?: string | null) {
+  return `#muse/${mode}` + (id ? `/art/${encodeURIComponent(id)}` : '')
+}
+
+export function showLink(mode: MuseMode, index: number) {
+  return `${browseLink(mode)}/show` + (index ? `/${index + 1}` : '')
+}
+
 export type Route =
+  | MuseRoute
   | { view: 'library'; hash: string }
   | { project: typeof atlas | typeof forma | typeof vela; view: View; focus?: Part }
 
 export function readRoute(): Route | null {
   const { hash } = location
+  if (hash === '#muse' || hash.startsWith('#muse/')) {
+    const [, mode] = hash.split('/')
+    if (mode !== 'walk' && mode !== 'wall' && mode !== 'pair') {
+      return { view: 'muse', mode: 'walk', page: 'browse', detailId: null }
+    }
+    if (hash === `${browseLink(mode)}/arrange`) return { view: 'muse', mode, page: 'arrange' }
+    const index = [0, 1, 2].find(i => hash === showLink(mode, i))
+    if (index !== undefined) return { view: 'muse', mode, page: 'show', index }
+    const art = works.find(work => hash === browseLink(mode, work.id))
+    return { view: 'muse', mode, detailId: art?.id ?? null, page: 'browse' }
+  }
   if (hash === '#references' || hash === '#ref' || hash.startsWith('#ref/')) {
     return { view: 'library' as const, hash }
   }
