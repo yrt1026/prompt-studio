@@ -34,7 +34,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-function isConfig(value: unknown): value is StudioConfig {
+export function isConfig(value: unknown): value is StudioConfig {
   if (!isRecord(value) || !Object.keys(value).every((key) => Object.hasOwn(DEFAULT_CONFIG, key))) return false
   return isHexColor(value.primaryColor)
     && typeof value.typography === 'string' && ['sans', 'editorial', 'technical'].includes(value.typography)

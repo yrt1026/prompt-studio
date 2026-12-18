@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
+import { parseRef } from './references/catalog'
 
 const storageKey = 'prompt-studio:settings:v1'
 
@@ -39,9 +40,42 @@ describe('Prompt Studio views', () => {
       expect(entry.getByRole('link', { name: '工作台' })).toHaveAttribute('href', `${prefix}studio`)
     }
     await waitFor(() => expect(container.querySelector('[inert] .atlas-dashboard')).toBeInTheDocument(), { timeout: 3000 })
-    expect(screen.getAllByRole('link')).toHaveLength(6)
+    const index = within(screen.getByRole('navigation', { name: '浏览' }))
+    expect(index.getByRole('link', { name: '项目档案' })).toHaveAttribute('aria-current', 'page')
+    expect(index.getByRole('link', { name: '参考库' })).toHaveAttribute('href', '#references')
+    expect(screen.getAllByRole('link')).toHaveLength(8)
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
     expect(localStorage.getItem(storageKey)).toBeNull()
+  })
+
+  it('keeps a broken reference URL visible and offers a path to the library without reading projects', async () => {
+    const blocked = vi.fn(() => { throw new Error('blocked') })
+    vi.stubGlobal('localStorage', { getItem: blocked, setItem: blocked })
+    const broken = '#ref/PS-ATLAS-CHART-001/v99'
+    goTo(broken)
+    render(<App />)
+    expect(location.hash).toBe(broken)
+    expect(await screen.findByRole('heading', { name: '无法打开这条参考' }, { timeout: 3000 })).toBeVisible()
+    expect(screen.getByRole('link', { name: '返回参考库' })).toHaveAttribute('href', '#references')
+    goTo('#references')
+    expect(await screen.findByRole('heading', { name: '参考库' })).toBeVisible()
+    expect(screen.getByRole('link', { name: '项目档案' })).toHaveAttribute('href', '#projects')
+    expect(document.title).toContain('参考库')
+    expect(blocked).not.toHaveBeenCalled()
+  })
+
+  it('reopens the original v1 address after changing parameters in that history slot', async () => {
+    const original = '#ref/PS-ATLAS-CHART-001/v1'
+    goTo(original)
+    const { container } = render(<App />)
+    fireEvent.click(await screen.findByRole('button', { name: '曜石黑' }, { timeout: 3000 }))
+    const edited = location.hash
+    expect(edited).not.toBe(original)
+    expect(container.querySelector('[data-theme="obsidian"]')).toBeVisible()
+    goTo(original)
+    expect(container.querySelector('[data-theme="precision"]')).toBeVisible()
+    goTo(edited)
+    expect(container.querySelector('[data-theme="obsidian"]')).toBeVisible()
   })
 
   it('keeps the FORMA teaching plate at #map and returns to the archive for unknown links', () => {
@@ -90,6 +124,29 @@ describe('Prompt Studio views', () => {
     expect(localStorage.getItem(storageKey)).toBe(saved)
     goTo('#studio')
     expect(screen.getByRole('slider', { name: '标题字号' })).toHaveValue('64')
+  })
+
+  it('links the selected FORMA part with its design, but not private prose or project writes', async () => {
+    goTo('#studio')
+    render(<App />)
+    fireEvent.change(screen.getByRole('slider', { name: '正文字号' }), { target: { value: '21' } })
+    fireEvent.click(screen.getByRole('button', { name: '修正提示词' }))
+    fireEvent.change(screen.getByLabelText('修正正文提示词'), { target: { value: 'private' } })
+    const link = screen.queryByRole('link', { name: '提取参考' })
+    expect(link).toBeVisible()
+    const hash = link!.getAttribute('href')!
+    expect(decodeURIComponent(hash)).not.toContain('private')
+    expect(parseRef(hash)).toMatchObject({ entry: { key: 'content' }, sample: { config: { bodySize: 21 } } })
+    goTo('#map')
+    expect(screen.getByRole('link', { name: '提取参考' })).toHaveAttribute('href', hash)
+    const saved = localStorage.getItem(storageKey)
+    goTo(hash)
+    expect(await screen.findByText(parseRef(hash)!.entry.id, {}, { timeout: 3000 })).toBeVisible()
+    expect(localStorage.getItem(storageKey)).toBe(saved)
+    goTo('#studio')
+    expect(screen.getByRole('slider', { name: '正文字号' })).toHaveValue('21')
+    expect(screen.getByLabelText('当前元素')).toHaveValue('description')
+    expect(screen.getByText(/private/)).toBeVisible()
   })
 
   it('uses the same six numbered elements on the map and in the inspector', () => {

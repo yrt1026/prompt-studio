@@ -13,6 +13,7 @@ import './OrderLedger.css'
 
 interface LedgerProps {
   orders: Order[]
+  pageSize?: number
   config: AtlasConfig
   day: string | null
   onClearDay: () => void
@@ -26,7 +27,6 @@ interface LedgerProps {
 }
 
 const number = new Intl.NumberFormat('zh-CN')
-const pageSize = 8
 const columns: ColumnDef<Order>[] = [
   { accessorKey: 'id', header: '订单编号' },
   { id: 'date', accessorFn: row => row.date + row.id, header: '下单日期', sortingFn: 'basic', enableSorting: true },
@@ -44,7 +44,7 @@ function target(id: 'row' | 'status') {
   }
 }
 
-function Status({ status, inspect }: { status: Order['status']; inspect?: boolean }) {
+export function Status({ status, inspect }: { status: Order['status']; inspect?: boolean }) {
   return <span className="atl-status" data-state={status} {...inspect && target('status')}>{status}</span>
 }
 
@@ -74,11 +74,11 @@ function Pagination({ table }: { table: Table<Order> }) {
   )
 }
 
-function OrderTable({ orders, inspect, onOpen, openOrderId }: {
-  orders: Order[]; inspect: boolean; onOpen?: LedgerProps['onOpenOrder']; openOrderId: string | null
+function OrderTable({ orders, pageSize = 8, inspect, onOpen, openOrderId }: {
+  orders: Order[]; pageSize?: number; inspect: boolean; onOpen?: LedgerProps['onOpenOrder']; openOrderId: string | null
 }) {
   // A non-interactive sample needs only the first, already chronological page.
-  const data = useMemo(() => onOpen ? orders : orders.slice(0, pageSize), [orders, onOpen])
+  const data = useMemo(() => onOpen ? orders : orders.slice(0, pageSize), [orders, onOpen, pageSize])
   const table = useReactTable({
     data, columns, getRowId: order => order.id,
     getCoreRowModel: getCoreRowModel(), getPaginationRowModel: getPaginationRowModel(),
@@ -149,6 +149,31 @@ function OrderTable({ orders, inspect, onOpen, openOrderId }: {
   )
 }
 
+export function OrderSheet({ order, close }: { order: Order; close?: () => void }) {
+  const refunded = order.status === '已退款'
+  return (
+    <div className="atl-sheet">
+      <div className="atl-title">
+        <h2>订单详情</h2>
+        {close && <button type="button" aria-label="关闭订单详情" onClick={close}><X size={20} /></button>}
+      </div>
+      <div className="atl-reference"><strong>{order.id}</strong><Status status={order.status} /></div>
+      <dl className="atl-info">
+        <dt>下单日期</dt><dd><time dateTime={order.date}>{order.date}</time></dd>
+        <dt>客户</dt><dd>{order.customer}</dd>
+        <dt>销售渠道</dt><dd>{order.channel}</dd>
+      </dl>
+      <div className="atl-item"><strong>{order.product}</strong><span>× 1</span></div>
+      <dl className="atl-info">
+        <dt>订单金额</dt><dd>¥{number.format(order.amount)}</dd>
+        {refunded && <><dt>退款金额</dt><dd>−¥{number.format(order.amount)}</dd></>}
+      </dl>
+      <div className="atl-net"><span>计入销售额</span><strong>¥{number.format(refunded ? 0 : order.amount)}</strong></div>
+      <p>栖物研究所 · 示例订单</p>
+    </div>
+  )
+}
+
 function OrderDetail({ order, close }: { order: Order; close: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
   useLayoutEffect(() => {
@@ -157,36 +182,17 @@ function OrderDetail({ order, close }: { order: Order; close: () => void }) {
     else dialog.open = true
     return () => dialog.close?.()
   }, [])
-  const refunded = order.status === '已退款'
   return (
     <dialog className="atl-detail" ref={ref} aria-label="订单详情"
       onCancel={event => { event.preventDefault(); close() }}
       onClick={event => { if (event.target === event.currentTarget) close() }}>
-      <div className="atl-sheet">
-        <div className="atl-title">
-          <h2>订单详情</h2>
-          <button type="button" aria-label="关闭订单详情" onClick={close}><X size={20} /></button>
-        </div>
-        <div className="atl-reference"><strong>{order.id}</strong><Status status={order.status} /></div>
-        <dl className="atl-info">
-          <dt>下单日期</dt><dd><time dateTime={order.date}>{order.date}</time></dd>
-          <dt>客户</dt><dd>{order.customer}</dd>
-          <dt>销售渠道</dt><dd>{order.channel}</dd>
-        </dl>
-        <div className="atl-item"><strong>{order.product}</strong><span>× 1</span></div>
-        <dl className="atl-info">
-          <dt>订单金额</dt><dd>¥{number.format(order.amount)}</dd>
-          {refunded && <><dt>退款金额</dt><dd>−¥{number.format(order.amount)}</dd></>}
-        </dl>
-        <div className="atl-net"><span>计入销售额</span><strong>¥{number.format(refunded ? 0 : order.amount)}</strong></div>
-        <p>栖物研究所 · 示例订单</p>
-      </div>
+      <OrderSheet order={order} close={close} />
     </dialog>
   )
 }
 
 function LedgerPanel({
-  orders, config, inspect, readOnly, day, onClearDay, query, onQueryChange, openOrderId, onOpenOrder, onCloseOrder,
+  orders, config, inspect, readOnly, day, onClearDay, query, onQueryChange, openOrderId, onOpenOrder, onCloseOrder, pageSize,
 }: LedgerProps) {
   const interactive = !inspect && !readOnly
   const selected = interactive && openOrderId && orders.find(order => order.id === openOrderId)
@@ -233,7 +239,7 @@ function LedgerPanel({
         )}
       </div>
       {filtered.length ? (
-        <OrderTable key={`${status}:${search}`} orders={filtered} inspect={inspect}
+        <OrderTable key={`${status}:${search}:${pageSize}`} orders={filtered} inspect={inspect} pageSize={pageSize}
           openOrderId={openOrderId} onOpen={interactive ? onOpenOrder : undefined} />
       ) : (
         <div className="atl-empty" role="status">

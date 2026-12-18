@@ -21,8 +21,12 @@ export const forma = {
 export const projects = [atlas, forma]
 
 export function readRoute() {
+  const { hash } = location
+  if (hash === '#references' || hash === '#ref' || hash.startsWith('#ref/')) {
+    return { view: 'library' as const, hash }
+  }
   for (const project of projects) {
-    const view = views.find(key => project.links[key] === location.hash)
+    const view = views.find(key => project.links[key] === hash)
     if (view) return { project, view }
   }
   return null
