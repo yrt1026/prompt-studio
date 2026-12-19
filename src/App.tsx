@@ -11,6 +11,7 @@ import '@fontsource-variable/manrope/index.css'
 import '@fontsource-variable/newsreader/index.css'
 import './styles.css'
 
+const PosteProject = lazy(() => import('./projects/poste/PosteProject'))
 const MuseProject = lazy(() => import('./projects/muse/MuseProject'))
 const AtlasProject = lazy(() => import('./projects/atlas/AtlasProject'))
 const VelaProject = lazy(() => import('./projects/vela/VelaProject'))
@@ -18,6 +19,7 @@ const ReferenceLibrary = lazy(() => import('./references/ReferenceLibrary'))
 
 function pageTitle(route: ReturnType<typeof readRoute>) {
   if (!route) return '项目档案 — Prompt Studio'
+  if (route.view === 'poste') return 'POSTE · 海边邮局'
   if (route.view === 'muse') return 'MUSE · 私人美术馆'
   if (route.view === 'library') return '参考库 — Prompt Studio'
   if (route.view === 'preview') return route.project.previewTitle
@@ -73,6 +75,13 @@ export default function App() {
     return (
       <Suspense fallback={<p className="ps-loading" role="status">正在载入参考库…</p>}>
         <ReferenceLibrary hash={route.hash} visit={visit} />
+      </Suspense>
+    )
+  }
+  if (route.view === 'poste') {
+    return (
+      <Suspense fallback={<p className="ps-loading" role="status">正在载入 POSTE…</p>}>
+        <PosteProject />
       </Suspense>
     )
   }

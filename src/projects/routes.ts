@@ -47,12 +47,14 @@ export function showLink(mode: MuseMode, index: number) {
 }
 
 export type Route =
+  | { view: 'poste' }
   | MuseRoute
   | { view: 'library'; hash: string }
   | { project: typeof atlas | typeof forma | typeof vela; view: View; focus?: Part }
 
 export function readRoute(): Route | null {
   const { hash } = location
+  if (hash === '#poste') return { view: 'poste' }
   if (hash === '#muse' || hash.startsWith('#muse/')) {
     const [, mode] = hash.split('/')
     if (mode !== 'walk' && mode !== 'wall' && mode !== 'pair') {

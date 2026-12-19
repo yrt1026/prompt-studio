@@ -60,6 +60,110 @@
   min-height: 60cqw;
   background: linear-gradient(118deg, #4b645d, #223e37 56%, #36554d);
 }
+/* Window bars fall across both the desk and the airmail envelope. */
+.poste-plate {
+  grid-column: 1 / -1;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 8px;
+  color: #123e45;
+  background: linear-gradient(124deg, #d5efe0 5%, #9ddcd1 51%, #61b0b6);
+}
+.poste-plate::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(151deg, #16506b33 5%, transparent 7% 53%, #16506b30 55% 59%, transparent 61%),
+    linear-gradient(115deg, transparent 45%, #12486733 46.5% 49%, transparent 50.5% 84%, #12486740 86%);
+  mask-image: linear-gradient(90deg, #0002 10%, #000 60%);
+}
+.poste-plate-letter {
+  position: absolute;
+  width: 46%;
+  top: 50%;
+  right: 6%;
+  transform: translateY(-50%) rotate(-10deg);
+  border: .95cqw solid transparent;
+  background:
+    linear-gradient(158deg, #fffdf0, #f7f2df) padding-box,
+    repeating-linear-gradient(-56deg, #cf483c 0 1.1cqw, #fffbed 1.1cqw 2.2cqw, #2b628b 2.2cqw 3.3cqw, #fffbed 3.3cqw 4.4cqw);
+  box-shadow: 0 .2cqw .25cqw #1933364d, .7cqw 1.6cqw 2cqw #153e4647;
+  color: #c43d2b;
+  pointer-events: none;
+}
+.poste-plate-letter > svg { display: block; position: relative; width: 100%; mix-blend-mode: multiply; }
+.poste-plate-stamp {
+  position: absolute;
+  width: 25%;
+  top: 8%;
+  right: 4.5%;
+  filter: drop-shadow(0 .08cqw .15cqw #59422999);
+  rotate: 3deg;
+}
+.poste-plate-stamp img {
+  display: block;
+  width: 100%;
+  padding: 7%;
+  background: white;
+  mask:
+    radial-gradient(circle at top, transparent 25%, black 33%) top / 6.25% 8% repeat-x,
+    radial-gradient(circle at bottom, transparent 25%, black 33%) bottom / 6.25% 8% repeat-x,
+    radial-gradient(circle at left, transparent 25%, black 33%) left / 6% 8.333% repeat-y,
+    radial-gradient(circle at right, transparent 25%, black 33%) right / 6% 8.333% repeat-y,
+    linear-gradient(black, black) center / 90% 86% no-repeat;
+}
+.poste-plate-type { padding: 4cqw 5cqw; }
+.poste-plate-type .ps-serial { display: inline-block; color: inherit; }
+.poste-plate-type h2 {
+  margin: 5cqw 0 0;
+  font: 500 3cqw/1.4 var(--ps-serif);
+  letter-spacing: .19em;
+}
+.poste-plate-type h2 span {
+  display: block;
+  font: 380 12cqw/.9 'Newsreader Variable', serif;
+  letter-spacing: -.065em;
+  margin-left: -.04em;
+}
+.poste-plate-type p { margin: 1cqw 0 0; font-size: clamp(14px, 1.3cqw, 21px); }
+.poste-plate-links { padding: 0 5cqw 4cqw; }
+.poste-plate-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding-inline: 22px 16px;
+  border-radius: 3px;
+  background: #123e45;
+  color: white;
+  text-decoration: none;
+  font-size: clamp(15px, 1.2cqw, 18px);
+  letter-spacing: .06em;
+}
+.poste-plate-links a::before { content: ''; position: absolute; inset: 0; }
+.poste-plate-links a:is(:hover, :focus-visible) { background: #a33524; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .poste-plate-letter { transition: translate .35s ease; }
+  .poste-plate:has(a:hover) .poste-plate-letter { translate: 0 -1cqw; }
+}
+@container entry (width < 760px) {
+  .poste-plate-letter {
+    position: relative;
+    inset: auto;
+    width: 72%;
+    margin: 10cqw 14% 0;
+    transform: rotate(-10deg);
+    border-width: 1.45cqw;
+  }
+  .poste-plate-type { padding: 6cqw; }
+  .poste-plate-type .ps-serial { position: absolute; top: 5cqw; left: 5cqw; }
+  .poste-plate-type h2 { display: flex; align-items: center; margin-top: 4cqw; font-size: 6cqw; }
+  .poste-plate-type h2 span { font-size: 18cqw; margin: .1em 5cqw 0 -.04em; }
+  .poste-plate-type p { margin-top: .5cqw; font-size: clamp(13px, 4cqw, 18px); }
+  .poste-plate-links { padding: 0 6cqw 6cqw; }
+}
 /* A folded, three-leaf print. The first link is also the plate itself. */
 .muse-plate {
   grid-column: 1 / -1;
