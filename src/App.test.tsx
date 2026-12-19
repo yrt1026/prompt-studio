@@ -95,17 +95,22 @@ describe('Prompt Studio views', () => {
     expect(history.length).toBe(length)
   })
 
-  it('leads with MUSE 04 and keeps all three VELA 03 routes, ATLAS and FORMA in the archive', () => {
+  it('leads with one POSTE 05 entrance before MUSE, VELA, ATLAS and FORMA', () => {
     render(<App />)
     const projects = screen.getAllByRole('article')
-    expect(projects).toHaveLength(4)
-    const muse = within(projects[0])
+    expect(projects).toHaveLength(5)
+    const poste = within(projects[0])
+    expect(poste.getByRole('heading', { name: /POSTE.*海边邮局/ })).toBeVisible()
+    expect(poste.getByText('05')).toBeVisible()
+    expect(poste.getByRole('link')).toHaveAccessibleName('去挑信')
+    expect(poste.getByRole('link')).toHaveAttribute('href', '#poste')
+    const muse = within(projects[1])
     expect(muse.getByRole('heading')).toHaveTextContent('MUSE')
     expect(muse.getByText('04')).toBeVisible()
     expect(muse.getByRole('link', { name: /漫游/ })).toHaveAttribute('href', '#muse/walk')
     expect(muse.getByRole('link', { name: '画墙' })).toHaveAttribute('href', '#muse/wall')
     expect(muse.getByRole('link', { name: '二选一' })).toHaveAttribute('href', '#muse/pair')
-    const vela = within(projects[1])
+    const vela = within(projects[2])
     expect(vela.getByRole('heading')).toHaveTextContent('VELA GT')
     expect(vela.getByRole('link', { name: '成品预览' })).toHaveAttribute('href', '#vela/preview')
     expect(vela.getByRole('link', { name: '爆炸图' })).toHaveAttribute('href', '#vela/map')
@@ -115,12 +120,24 @@ describe('Prompt Studio views', () => {
     ]))
   })
 
-  it('opens the project archive without writing FORMA settings and links directly to both projects', async () => {
+  it('opens POSTE at its own address and returns unknown subpaths to the archive', async () => {
+    goTo('#poste')
+    expect(readRoute()).toEqual({ view: 'poste' })
+    render(<App />)
+    const back = await screen.findByRole('link', { name: /返回项目档案/ }, { timeout: 3000 })
+    expect(back).toHaveAttribute('href', '#projects')
+    expect(location.hash).toBe('#poste')
+    expect(document.title).toBe('POSTE · 海边邮局')
+    goTo('#poste/studio')
+    expect(location.hash).toBe('#projects')
+    expect(document.title).toBe('项目档案 — Prompt Studio')
+  })
+
+  it('opens the archive without writing FORMA settings and keeps direct ATLAS and FORMA links', async () => {
     const { container } = render(<App />)
     expect(location.hash).toBe('#projects')
     expect(screen.getByRole('heading', { name: '项目档案' })).toBeVisible()
     const projects = screen.getAllByRole('article')
-    expect(projects).toHaveLength(4)
     for (const [name, prefix] of [['ATLAS', '#atlas/'], ['FORMA AUDIO', '#']] as const) {
       const project = projects.find(article => article.textContent?.includes(name))!
       const entry = within(project)
@@ -133,7 +150,7 @@ describe('Prompt Studio views', () => {
     const index = within(screen.getByRole('navigation', { name: '浏览' }))
     expect(index.getByRole('link', { name: '项目档案' })).toHaveAttribute('aria-current', 'page')
     expect(index.getByRole('link', { name: '参考库' })).toHaveAttribute('href', '#references')
-    expect(screen.getAllByRole('link')).toHaveLength(14)
+    expect(screen.getAllByRole('link')).toHaveLength(15)
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
     expect(localStorage.getItem(storageKey)).toBeNull()
   })
