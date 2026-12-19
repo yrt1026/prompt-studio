@@ -5,14 +5,14 @@
 
 ## Decision
 
-Prompt Studio is an internal workbench for iterating on frontend-generation prompts. The first demo keeps the page layout and visual style as separate axes:
+The first Prompt Studio prototype is a workbench for iterating on frontend-generation prompts. It keeps the page layout and visual style as separate axes:
 
 1. A shared product-showcase layout provides stable content and element IDs.
 2. Style presets provide visual tokens such as color, typography posture, density, radius, and shadow.
 3. Page controls such as device frame and hero alignment remain independently adjustable.
 4. Prompt blocks are generated from the current configuration and can be manually corrected before a run.
 
-The demo uses a deterministic local adapter. The `WorkerAdapter` interface is the boundary for a future niuma-1 integration; the UI must not depend directly on a model SDK or secret.
+The demo uses a deterministic local adapter. The `WorkerAdapter` interface separates the UI from model integrations; the UI must not depend directly on a model SDK or secret.
 
 ## Why
 
@@ -22,5 +22,4 @@ This keeps the first artifact useful without pretending that local fixture outpu
 
 - The current preview is intentionally a local fixture and is labelled as such.
 - A future real worker must return a stable run ID and may add assets, metadata, element inventory, and prompt mappings.
-- The real niuma-1 integration is a follow-up task and should be developed in an isolated worktree after the adapter contract is reviewed.
 - Layout and style controls should not be merged into one opaque prompt string in the data model, even though they are assembled into a worker prompt at the boundary.
